@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('roles', function (Blueprint $table) {
+            $table->id('id_rol');
+            $table->string('nombre', 50)->unique();
+            $table->string('name', 125);
+            $table->string('guard_name', 125)->default('web');
+            $table->string('descripcion', 255)->nullable();
+            $table->timestamps();
+
+            $table->unique(['name', 'guard_name'], 'roles_name_guard_name_unique');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('roles');
+    }
+};

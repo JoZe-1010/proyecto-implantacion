@@ -4,9 +4,16 @@ Este repositorio sigue la metodología **ODD (Organic Driven Development)** del 
 
 ## Configuración del proyecto
 
-- **Stack / lenguaje:** Por definir (pendiente de decisión del usuario).
-- **Test runner / comandos de verificación:** Por definir.
-- **TDD mode:** Por definir (`on` / `off`). La mera presencia de tests no activa TDD; confirmar antes de asumir modo o comando.
+- **Stack / lenguaje:** 
+Frontend (SPA)
+ **Framework:** React 19.1.0 (`frontend/`) sobre Vite 6.4.6.
+ **Estilos:** Tailwind CSS v4.1.8
+Backend (API REST)
+ **Framework:** Laravel 11.0 (`backend/`) sobre PHP ^8.2.
+- **Test runner / comandos de verificación:** 
+- Backend (`backend/`): `php artisan test` (PHPUnit; confirmar si hay Pest en `composer.json`).
+- Frontend (`frontend/`): sin runner unitario confirmado (verificar `package.json`; fallback de compilación: `npm run build`).
+- **TDD mode:** `off` por defecto (`opt-in` en reglas/endpoints críticos; `strict` solo si se solicita explícitamente). La presencia de archivos de test no activa TDD; confirmar modo y comandos antes de ejecutar.
 - **Estrategia de entrega por defecto:** `ask-on-risk` (otras opciones: `auto-chain`, `single-pr`, `exception-ok`).
 
 ## Protocolo ODD (7 pasos)

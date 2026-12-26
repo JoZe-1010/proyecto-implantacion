@@ -1,0 +1,71 @@
+# SPL — Memoria Persistente del Proyecto (`docs/MEMORY.md`)
+
+## 1. Arquitectura y Stack
+
+- **Producto:** SPL (Sistema de Préstamo del Laboratorio).
+- **Arquitectura:** Monolito **Laravel 11.0 + Inertia.js**.
+- **Backend:** PHP `8.2.12` (XAMPP `C:\xampp\php\php.exe`), Composer `2.11.2`, Laravel `11.57.2`, Laravel Jetstream `^5.3`, Spatie Laravel Permission `^6.0`, Ziggy `^2.0`.
+- **Frontend:** React `19.1.0` + `@inertiajs/react` + Vite `6.4.6` + Tailwind CSS `4.1.8` (`@tailwindcss/vite`).
+- **Base de datos:** MySQL / MariaDB (XAMPP `C:\xampp\mysql\bin\mysql.exe`), nombre exacto **`bd_spl`**, charset `utf8mb4`, collation **`utf8mb4_unicode_ci`**.
+- **Almacenamiento:**
+  - Fotos de perfil y equipos: `storage/app/public/` (expuesto vía `php artisan storage:link`).
+  - Respaldos `.sql`: `storage/app/backups/` (carpeta privada del servidor, ignorada en Git excepto `.gitkeep`).
+- **Configuración SPL:** `config/spl.php` centraliza prefijos (`USR-`, `EQP-`), inactividad (`180s` / aviso `30s`), y `MYSQLDUMP_PATH` configurable en `.env`.
+
+## 2. Decisiones Técnicas Relevantes
+
+1. **Composer 2.11 + Laravel 11:** Composer 2.11 bloquea por defecto `laravel/framework ^11.0` debido a avisos de seguridad históricos. Para respetar el requisito explícito de **Laravel 11.0**, se aplica `policy.advisories.block=false` únicamente en el `composer.json` local del proyecto (nunca global).
+2. **Jetstream + React 19:** `laravel/jetstream` provee la capa backend (Fortify, Sanctum, Inertia middleware). La capa frontend se conecta directamente con **React 19.1.0 + `@inertiajs/react`** en lugar del scaffold Vue por defecto de Jetstream, evitando archivos Vue muertos.
+3. **Spatie Permission + tabla `roles` personalizada:**
+   - La tabla `roles` conserva la PK **`id_rol`** y el campo `nombre` (`administrador_almacen`, `profesor`, `estudiante`) + `descripcion`.
+   - Se añaden `name` y `guard_name` para compatibilidad nativa con Spatie (`App\Models\Role extends Spatie\Permission\Models\Role`).
+   - Las FKs `role_id` en `model_has_roles` y `role_has_permissions` apuntan explícitamente a `roles.id_rol`.
+4. **Corrección del diagrama original:** En `detalle_prestamos`, el error tipográfico `id_equilpo` queda corregido a **`id_equipo`**.
+5. **Collation de `bd_spl`:** Inicialmente estaba en `utf8mb4_general_ci`; fue actualizada a **`utf8mb4_unicode_ci`** para soporte consistente de tildes, eñes y emojis.
+6. **Autenticación exclusiva por cédula:** El login usa `cedula` (solo dígitos numéricos, sin `V-`/`E-`) + contraseña.
+7. **Respaldos SQL en Windows/XAMPP/Laragon:** La generación usará `MYSQLDUMP_PATH` desde `.env` (en este entorno XAMPP: `MYSQLDUMP_PATH="C:/xampp/mysql/bin/mysqldump.exe"`, usando barras `/` para evitar errores de escape en dotenv) con fallback a `mysqldump` en `PATH` y guardará en `storage/app/backups/`.
+8. **Inactividad de 3 minutos sin romper el aviso:** Se fija `SESSION_LIFETIME=30` en `.env` como respaldo de servidor (no `3` agresivo), manteniendo el control principal en el hook `useInactivityLogout` del frontend (aviso a los 2:30 min + cierre a los 3:00 min).
+9. **Validación de solapamiento en Proceso A:** En Fase 4, además del estado actual `est_disponib`, se validará en backend el solapamiento de rangos de fechas contra préstamos en estado `Pendiente`, `Aprobado` o `En curso`.
+10. **Orden de migraciones Spatie:** La migración `2026_01_01_000013_create_support_tables.php` corre antes de `2026_01_01_000014_create_permission_tables.php` porque Spatie limpia la caché en BD (`cache`) al finalizar.
+
+## 3. Prefijos de Códigos Autogenerados
+
+| Entidad | Prefijo | Ejemplo |
+| :--- | :--- | :--- |
+| Usuarios | `USR-` | `USR-001`, `USR-002` |
+| Equipos (ficha general) | `EQP-` | `EQP-001`, `EQP-002` |
+| Unidades físicas (`equipos_detallados`) | `EQP-XXX-NN` | `EQP-001-01`, `EQP-001-02` |
+
+## 4. Glosario Único de Acciones (UI y Bitácora)
+
+Usar **siempre** el mismo verbo en toda la aplicación (no mezclar sinónimos):
+
+- **Crear** (no "Agregar nuevo" / "Registrar" para botones genéricos de CRUD)
+- **Editar** (nunca "Modificar" / "Actualizar")
+- **Eliminar** (nunca "Borrar" / "Quitar")
+- **Guardar** (nunca "Almacenar" / "Grabar")
+- **Cancelar**
+- **Confirmar**
+- **Aprobar** / **Rechazar** (préstamos)
+- **Entregar** (salida física del préstamo → `En curso`)
+- **Auditar** (recepción individual de devolución)
+- **Generar respaldo** / **Descargar** (módulo `.sql`)
+- **Cerrar sesión**
+
+## 5. Credenciales de Prueba (Seeders Ejecutados en Fase 1)
+
+> Ya cargadas en `bd_spl` mediante `php artisan migrate:fresh --seed`.
+
+| Rol | Código | Cédula | Email | Contraseña inicial | `must_change_password` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `administrador_almacen` | `USR-001` | `12345678` | `admin@spl.edu` | `AdminSPL2026*` | `false` (cuenta semilla de administración) |
+| `profesor` | `USR-002` | `20111222` | `profesor@spl.edu` | `Profesor2026*` | `true` |
+| `estudiante` | `USR-003` | `30333444` | `estudiante@spl.edu` | `Estudiante2026*` | `true` |
+
+## 6. Convenciones de Proyecto
+
+- **Metodología:** ODD (una fase a la vez, verificación + commit atómico al cerrar cada fase).
+- **Commits:** Conventional Commits (`feat(db): ...`, `feat(auth): ...`, `docs: ...`).
+- **Diseño UI/UX:** Seguir `.agents/skills/gemini-frontend-design/SKILL.md` (modo claro/oscuro persistente, responsive, sin ruido visual).
+- **Confirmaciones críticas:** Ninguna acción destructiva o crítica se ejecuta sin modal de confirmación.
+- **Bitácora:** Registrar automáticamente toda acción relevante en `bitacora_movimientos`.
