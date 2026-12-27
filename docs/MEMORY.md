@@ -36,6 +36,10 @@
 14. **Procesos A y B (Fase 4):**
     - `PrestamoController::buscarSolapamiento()` valida `COALESCE(fecha_inic, fecha_solic) < fin` y `fecha_estimada_dev > inicio` bajo `DB::transaction` + `lockForUpdate()` contra `Pendiente`, `Aprobado` y `En curso` (y contra `Aprobado`/`En curso` al aprobar, excluyendo el propio préstamo).
     - `AuditoriaDevolucionController` audita cada `detalle_prestamos` individualmente: `Óptimo` → unidad `Disponible`; `Con daños leves` / `Dañado` → unidad `En mantenimiento` y préstamo `En revisión`; cuando todas las unidades están auditadas sin daños → préstamo `Finalizado`.
+15. **Perfil, Bitácora y Respaldos SQL (Fase 5):**
+    - `PerfilController`: carga/actualiza `foto_perfil` en `storage/app/public/perfiles/` (con borrado seguro de la anterior), cambio de contraseña y consulta de los 25 movimientos propios recientes.
+    - `BitacoraController`: auditoría global paginada (20 por página) con filtros por usuario, módulo, acción y rango de fechas.
+    - `RespaldoController`: ejecuta `mysqldump` desde `config('spl.backups.mysqldump_path')` (`MYSQLDUMP_PATH` en `.env`) vía `Symfony\Component\Process\Process` hacia `storage/app/backups/bd_spl_YYYY-MM-DD_HH-mm-ss.sql`, valida `realpath` al descargar y registra cada operación en `respaldos_bd` y `bitacora_movimientos`.
 
 ## 3. Prefijos de Códigos Autogenerados
 

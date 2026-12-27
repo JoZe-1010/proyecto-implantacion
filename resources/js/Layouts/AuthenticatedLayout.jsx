@@ -196,7 +196,10 @@ export default function AuthenticatedLayout({ title, children }) {
                     <div className="flex items-center gap-3">
                         <ThemeToggle />
                         {user && (
-                            <div className="flex items-center gap-2.5">
+                            <Link
+                                href="/perfil"
+                                className="flex items-center gap-2.5 rounded-lg px-2 py-1 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
                                 <div className="hidden text-right sm:block">
                                     <p className="text-sm font-medium leading-tight">
                                         {user.nombre} {user.apellido}
@@ -205,10 +208,18 @@ export default function AuthenticatedLayout({ title, children }) {
                                         {user.codigo} · {ROLE_LABELS[user.rol] || user.rol}
                                     </p>
                                 </div>
-                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0f4c5c]/15 text-xs font-semibold text-[#0f4c5c] dark:bg-teal-400/15 dark:text-teal-300">
-                                    {initials}
-                                </div>
-                            </div>
+                                {user.foto_perfil ? (
+                                    <img
+                                        src={`/storage/${user.foto_perfil}`}
+                                        alt={`${user.nombre} ${user.apellido}`}
+                                        className="h-9 w-9 rounded-full border border-slate-200 object-cover dark:border-slate-700"
+                                    />
+                                ) : (
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0f4c5c]/15 text-xs font-semibold text-[#0f4c5c] dark:bg-teal-400/15 dark:text-teal-300">
+                                        {initials}
+                                    </div>
+                                )}
+                            </Link>
                         )}
                     </div>
                 </header>

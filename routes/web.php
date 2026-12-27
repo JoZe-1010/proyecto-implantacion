@@ -3,13 +3,16 @@
 use App\Http\Controllers\AuditoriaDevolucionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
+use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\EquipoDetalladoController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\ModeloController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PrestamoController;
+use App\Http\Controllers\RespaldoController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -17,7 +20,7 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'appName' => config('app.name', 'SPL'),
-        'fase' => 'Fase 4 · Procesos A y B (Préstamos y Auditorías)',
+        'fase' => 'SPL · Sistema Completo (Fases 1–5)',
         'laravelVersion' => app()->version(),
         'phpVersion' => PHP_VERSION,
     ]);
@@ -159,5 +162,32 @@ Route::middleware('auth')->group(function () {
         Route::post('/detalle-prestamos/{detalle}/auditar', [AuditoriaDevolucionController::class, 'auditar'])
             ->middleware('permission:auditorias.registrar')
             ->name('detalle-prestamos.auditar');
+
+        // Perfil personal
+        Route::get('/perfil', [PerfilController::class, 'index'])
+            ->middleware('permission:perfil.gestionar')
+            ->name('perfil.index');
+        Route::put('/perfil/foto', [PerfilController::class, 'updateFoto'])
+            ->middleware('permission:perfil.gestionar')
+            ->name('perfil.foto');
+        Route::put('/perfil/password', [PerfilController::class, 'updatePassword'])
+            ->middleware('permission:perfil.gestionar')
+            ->name('perfil.password');
+
+        // Bitácora global de movimientos
+        Route::get('/bitacora', [BitacoraController::class, 'index'])
+            ->middleware('permission:bitacora.ver_global')
+            ->name('bitacora.index');
+
+        // Respaldos SQL
+        Route::get('/respaldos', [RespaldoController::class, 'index'])
+            ->middleware('permission:respaldos.ver')
+            ->name('respaldos.index');
+        Route::post('/respaldos', [RespaldoController::class, 'store'])
+            ->middleware('permission:respaldos.generar')
+            ->name('respaldos.store');
+        Route::get('/respaldos/{respaldo}/descargar', [RespaldoController::class, 'download'])
+            ->middleware('permission:respaldos.descargar')
+            ->name('respaldos.descargar');
     });
 });

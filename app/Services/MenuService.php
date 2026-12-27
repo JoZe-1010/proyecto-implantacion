@@ -32,8 +32,7 @@ class MenuService
                 'href' => '/perfil',
                 'icon' => 'UserCircle',
                 'permission' => 'perfil.gestionar',
-                'available' => false,
-                'phase' => 'Fase 5',
+                'available' => true,
             ],
             [
                 'key' => 'usuarios',
@@ -105,8 +104,7 @@ class MenuService
                 'href' => '/bitacora',
                 'icon' => 'ScrollText',
                 'permission' => 'bitacora.ver_global',
-                'available' => false,
-                'phase' => 'Fase 5',
+                'available' => true,
             ],
             [
                 'key' => 'respaldos',
@@ -115,8 +113,7 @@ class MenuService
                 'href' => '/respaldos',
                 'icon' => 'DatabaseBackup',
                 'permission' => 'respaldos.ver',
-                'available' => false,
-                'phase' => 'Fase 5',
+                'available' => true,
             ],
         ];
 
