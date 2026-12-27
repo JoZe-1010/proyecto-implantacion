@@ -1,20 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Head } from '@inertiajs/react';
-import { Database, Layers, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowRight, Database, Layers, ShieldCheck } from 'lucide-react';
+import ThemeToggle from '@/Components/ThemeToggle';
 
 export default function Welcome({ appName, fase, laravelVersion, phpVersion }) {
-    const [dark, setDark] = useState(false);
-
-    useEffect(() => {
-        setDark(document.documentElement.classList.contains('dark'));
-    }, []);
-
-    const toggleTheme = () => {
-        const next = !dark;
-        setDark(next);
-        document.documentElement.classList.toggle('dark', next);
-        localStorage.setItem('spl_theme', next ? 'dark' : 'light');
-    };
+    const { auth } = usePage().props;
 
     const pilares = [
         {
@@ -55,14 +44,16 @@ export default function Welcome({ appName, fase, laravelVersion, phpVersion }) {
                             </div>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={toggleTheme}
-                            aria-label="Cambiar tema claro u oscuro"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                        >
-                            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                        </button>
+                        <div className="flex items-center gap-3">
+                            <ThemeToggle />
+                            <Link
+                                href={auth?.user ? '/dashboard' : '/login'}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#0b3a47]"
+                            >
+                                <span>{auth?.user ? 'Ir al panel' : 'Iniciar sesión'}</span>
+                                <ArrowRight className="h-4 w-4" />
+                            </Link>
+                        </div>
                     </div>
                 </header>
 
@@ -76,8 +67,21 @@ export default function Welcome({ appName, fase, laravelVersion, phpVersion }) {
                         </h1>
                         <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
                             Plataforma monolítica construida con Laravel {laravelVersion}, Inertia.js, React 19 y
-                            Tailwind CSS v4. Base de datos normalizada <code className="rounded bg-slate-200/70 px-1.5 py-0.5 text-sm font-medium dark:bg-slate-800">bd_spl</code> lista y verificada.
+                            Tailwind CSS v4. Base de datos normalizada{' '}
+                            <code className="rounded bg-slate-200/70 px-1.5 py-0.5 text-sm font-medium dark:bg-slate-800">
+                                bd_spl
+                            </code>{' '}
+                            lista y verificada.
                         </p>
+                        <div className="mt-8">
+                            <Link
+                                href={auth?.user ? '/dashboard' : '/login'}
+                                className="inline-flex items-center gap-2 rounded-lg bg-[#0f4c5c] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#0b3a47]"
+                            >
+                                <span>{auth?.user ? 'Abrir panel principal' : 'Acceder con cédula'}</span>
+                                <ArrowRight className="h-4 w-4" />
+                            </Link>
+                        </div>
                     </div>
 
                     <section className="mt-14 grid gap-6 md:grid-cols-3">

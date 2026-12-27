@@ -27,6 +27,11 @@
 8. **Inactividad de 3 minutos sin romper el aviso:** Se fija `SESSION_LIFETIME=30` en `.env` como respaldo de servidor (no `3` agresivo), manteniendo el control principal en el hook `useInactivityLogout` del frontend (aviso a los 2:30 min + cierre a los 3:00 min).
 9. **Validación de solapamiento en Proceso A:** En Fase 4, además del estado actual `est_disponib`, se validará en backend el solapamiento de rangos de fechas contra préstamos en estado `Pendiente`, `Aprobado` o `En curso`.
 10. **Orden de migraciones Spatie:** La migración `2026_01_01_000013_create_support_tables.php` corre antes de `2026_01_01_000014_create_permission_tables.php` porque Spatie limpia la caché en BD (`cache`) al finalizar.
+11. **`inertiajs/inertia-laravel`:** Instalado explícitamente en `v2.0.28` para la capa servidor de Inertia.
+12. **Servicios centrales creados (Fase 2):**
+    - `App\Services\BitacoraService::registrar(...)`: registra eventos automáticamente en `bitacora_movimientos`.
+    - `App\Services\CredentialService`: genera contraseñas temporales seguras y códigos correlativos (`USR-001`, `EQP-001`, `EQP-001-01`).
+    - `App\Services\MenuService::buildFor($user)`: construye el menú lateral dinámicamente desde los permisos efectivos de Spatie.
 
 ## 3. Prefijos de Códigos Autogenerados
 
