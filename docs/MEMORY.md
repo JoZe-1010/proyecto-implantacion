@@ -32,6 +32,7 @@
     - `App\Services\BitacoraService::registrar(...)`: registra eventos automáticamente en `bitacora_movimientos`.
     - `App\Services\CredentialService`: genera contraseñas temporales seguras y códigos correlativos (`USR-001`, `EQP-001`, `EQP-001-01`).
     - `App\Services\MenuService::buildFor($user)`: construye el menú lateral dinámicamente desde los permisos efectivos de Spatie.
+13. **Extensión PHP `gd` en XAMPP:** No viene habilitada por defecto; las subidas reales de fotos (`jpg/jpeg/png/webp`, máx. 3 MB) funcionan usando `fileinfo` + `storage/app/public/equipos/`. En tests se usa PNG real vía `createWithContent`.
 
 ## 3. Prefijos de Códigos Autogenerados
 

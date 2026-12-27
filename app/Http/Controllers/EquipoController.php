@@ -1,0 +1,172 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Categoria;
+use App\Models\Equipo;
+use App\Models\Modelo;
+use App\Services\BitacoraService;
+use App\Services\CredentialService;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class EquipoController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $search = trim((string) $request->query('search', ''));
+        $categoriaFilter = $request->query('id_categ', '');
+
+        $equipos = Equipo::with('categoria')
+            ->withCount([
+                'unidades',
+                'unidades as disponibles_count' => fn ($q) => $q->where('est_disponib', 'Disponible'),
+                'unidades as en_uso_count' => fn ($q) => $q->where('est_disponib', 'En uso'),
+                'unidades as reservados_count' => fn ($q) => $q->where('est_disponib', 'Reservado'),
+                'unidades as mantenimiento_count' => fn ($q) => $q->where('est_disponib', 'En mantenimiento'),
+            ])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('codigo', 'like', "%{$search}%")
+                        ->orWhere('nombre', 'like', "%{$search}%")
+                        ->orWhere('descripcion', 'like', "%{$search}%");
+                });
+            })
+            ->when($categoriaFilter !== '', fn ($q) => $q->where('id_categ', $categoriaFilter))
+            ->orderByDesc('id_equipo')
+            ->get();
+
+        $categorias = Categoria::orderBy('nombre')->get(['id_categ', 'nombre']);
+
+        return Inertia::render('Equipos/Index', [
+            'equipos' => $equipos,
+            'categorias' => $categorias,
+            'filters' => [
+                'search' => $search,
+                'id_categ' => $categoriaFilter,
+            ],
+        ]);
+    }
+
+    public function show(Equipo $equipo): Response
+    {
+        $equipo->load([
+            'categoria',
+            'unidades' => fn ($q) => $q->with('modelo.marca')->orderBy('codigo'),
+        ]);
+
+        $modelos = Modelo::with('marca')->orderBy('nombre')->get();
+
+        return Inertia::render('Equipos/Detalle', [
+            'equipo' => $equipo,
+            'modelos' => $modelos,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:150'],
+            'descripcion' => ['nullable', 'string'],
+            'id_categ' => ['required', 'integer', 'exists:categorias,id_categ'],
+            'foto_equipo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+        ], [
+            'foto_equipo.image' => 'El archivo debe ser una imagen válida.',
+            'foto_equipo.mimes' => 'Formatos permitidos: JPG, JPEG, PNG o WEBP.',
+            'foto_equipo.max' => 'La imagen no debe superar los 3 MB.',
+        ]);
+
+        $fotoPath = null;
+        if ($request->hasFile('foto_equipo')) {
+            $fotoPath = $request->file('foto_equipo')->store('equipos', 'public');
+        }
+
+        $equipo = Equipo::create([
+            'codigo' => CredentialService::generarCodigoEquipo(),
+            'nombre' => trim($validated['nombre']),
+            'descripcion' => $validated['descripcion'] ?? null,
+            'id_categ' => $validated['id_categ'],
+            'foto_equipo' => $fotoPath,
+        ]);
+
+        BitacoraService::registrar(
+            modulo: 'Equipos',
+            accion: 'crear',
+            entidad: 'equipos',
+            idEntidad: $equipo->id_equipo,
+            descripcionResumen: "Equipo {$equipo->codigo} ({$equipo->nombre}) creado.",
+        );
+
+        return back()->with('success', "Equipo {$equipo->codigo} creado correctamente.");
+    }
+
+    public function update(Request $request, Equipo $equipo): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:150'],
+            'descripcion' => ['nullable', 'string'],
+            'id_categ' => ['required', 'integer', 'exists:categorias,id_categ'],
+            'foto_equipo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+        ], [
+            'foto_equipo.mimes' => 'Formatos permitidos: JPG, JPEG, PNG o WEBP.',
+            'foto_equipo.max' => 'La imagen no debe superar los 3 MB.',
+        ]);
+
+        $fotoPath = $equipo->foto_equipo;
+        if ($request->hasFile('foto_equipo')) {
+            if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
+                Storage::disk('public')->delete($fotoPath);
+            }
+            $fotoPath = $request->file('foto_equipo')->store('equipos', 'public');
+        }
+
+        $equipo->update([
+            'nombre' => trim($validated['nombre']),
+            'descripcion' => $validated['descripcion'] ?? null,
+            'id_categ' => $validated['id_categ'],
+            'foto_equipo' => $fotoPath,
+        ]);
+
+        BitacoraService::registrar(
+            modulo: 'Equipos',
+            accion: 'editar',
+            entidad: 'equipos',
+            idEntidad: $equipo->id_equipo,
+            descripcionResumen: "Equipo {$equipo->codigo} ({$equipo->nombre}) actualizado.",
+        );
+
+        return back()->with('success', "Equipo {$equipo->codigo} actualizado correctamente.");
+    }
+
+    public function destroy(Equipo $equipo): RedirectResponse
+    {
+        try {
+            $codigo = $equipo->codigo;
+            $id = $equipo->id_equipo;
+            $fotoPath = $equipo->foto_equipo;
+
+            $equipo->delete();
+
+            if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
+                Storage::disk('public')->delete($fotoPath);
+            }
+
+            BitacoraService::registrar(
+                modulo: 'Equipos',
+                accion: 'eliminar',
+                entidad: 'equipos',
+                idEntidad: $id,
+                descripcionResumen: "Equipo {$codigo} eliminado.",
+            );
+
+            return redirect()->route('equipos.index')
+                ->with('success', "Equipo {$codigo} eliminado correctamente.");
+        } catch (QueryException) {
+            return back()->with('error', 'No se puede eliminar este equipo porque tiene unidades físicas o préstamos vinculados.');
+        }
+    }
+}

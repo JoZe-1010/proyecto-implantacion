@@ -1,10 +1,10 @@
 # SPL — Estado ODD (`docs/ODD_STATE.md`)
 
-- **Fase actual:** Fase 2 — Autenticación, Seguridad, Spatie y Menú Dinámico (**COMPLETADA**)
-- **Avance global:** 45% (2 de 5 fases completadas y verificadas)
+- **Fase actual:** Fase 3 — Gestión de Usuarios, Catálogos e Inventario (**COMPLETADA**)
+- **Avance global:** 65% (3 de 5 fases completadas y verificadas)
 - **Rama Git:** `main`
 - **Base de datos `bd_spl`:** Migrada y sembrada (`utf8mb4_unicode_ci`, 21 tablas)
-- **Tests:** `tests/Feature/AuthFase2Test.php` → **6 passed (24 assertions)**
+- **Tests:** `AuthFase2Test` + `InventarioFase3Test` → **11 passed (41 assertions)**
 
 ## Checklist por Fases
 
@@ -14,40 +14,24 @@
 ### Fase 1 — Base, Memoria y Base de Datos
 - [x] Completada y commiteada (`ba762c4`).
 
-### Fase 2 — Autenticación, Seguridad, Spatie y Menú Dinámico (COMPLETADA)
-- [x] Paquete `inertiajs/inertia-laravel` `v2.0.28` instalado.
-- [x] Servicios creados: `BitacoraService`, `CredentialService`, `MenuService`.
-- [x] Middleware `EnsurePasswordChanged` (`password.changed`) + aliases Spatie (`role`, `permission`, `role_or_permission`).
-- [x] Login exclusivo por `cedula` numérica + contraseña (`AuthenticatedSessionController`, `Auth/Login.jsx`), validando cuenta activa y registrando `inicio_sesion` / `cierre_sesion` / `cierre_inactividad` en `bitacora_movimientos`.
-- [x] Cambio obligatorio de contraseña en primer ingreso (`ForcePasswordChangeController`, `Auth/ForcePasswordChange.jsx`).
-- [x] Menú lateral dinámico alimentado por permisos de Spatie (`auth.menu` en `HandleInertiaRequests` + `AuthenticatedLayout.jsx`).
-- [x] Hook `useInactivityLogout` (advertencia a los 2:30 min con cuenta regresiva de 30 s, cierre automático a los 3:00 min; respaldo `SESSION_LIFETIME=30`).
-- [x] Componentes reutilizables: `ThemeToggle.jsx`, `ConfirmModal.jsx`.
-- [x] `DashboardController` + `Dashboard.jsx` con métricas reales de `bd_spl` y lista de permisos efectivos.
-- [x] `Welcome.jsx` actualizado con CTA hacia `/login` o `/dashboard`.
-- [x] `npm run build` OK (`5.25s`) y `AuthFase2Test` 6/6 OK (`1.16s`).
+### Fase 2 — Autenticación, Seguridad, Spatie y Menú Dinámico
+- [x] Completada y commiteada (`9adfd85`).
 
-### Fase 3 — Gestión de Usuarios, Catálogos e Inventario
-- [ ] CRUD de usuarios (con generación automática de código `USR-` y contraseña temporal, y asignación de permisos granulares Spatie).
-- [ ] CRUD de categorías, marcas y modelos.
-- [ ] CRUD de equipos (`EQP-`) y unidades físicas (`equipos_detallados` `EQP-XXX-NN`).
-- [ ] Carga de fotos desde el equipo con validación y vista previa.
-- [ ] Modales de confirmación en acciones críticas/destructivas.
+### Fase 3 — Gestión de Usuarios, Catálogos e Inventario (COMPLETADA)
+- [x] CRUD de usuarios (`UsuarioController`, `Usuarios/Index.jsx`) con generación automática de código `USR-` y contraseña temporal mostrada una sola vez con botón copiar.
+- [x] Gestión de permisos granulares Spatie por usuario (`PUT /usuarios/{usuario}/permisos`) + activar/desactivar + eliminar con modales de confirmación.
+- [x] CRUD de `Categorías`, `Marcas` y `Modelos` con validaciones estrictas, protección FK y modales de confirmación.
+- [x] CRUD de `Equipos` (`EQP-`) y `Unidades físicas` (`equipos_detallados`, `EQP-XXX-NN`) con carga directa de fotos (`jpg/jpeg/png/webp`, máx. 3 MB), vista previa y badges de estado (`StatusBadge.jsx`).
+- [x] `MenuService` actualizado con los 5 módulos de Fase 3 habilitados dinámicamente.
+- [x] `npm run build` OK (`5.07s`) y `php artisan test` **11/11 OK**.
 
 ### Fase 4 — Core del Negocio (Procesos A y B)
-- [ ] Pendiente (validación de solapamiento de fechas + estado físico).
+- [ ] Proceso A: Solicitud multi-equipo, validación de estado físico + **solapamiento de fechas**, revisión administrativa (Aprobar / Rechazar con motivo obligatorio).
+- [ ] Proceso B: Entrega física (`En curso` / `En uso`) y devolución con auditoría individual por unidad (`Óptimo`, `Con daños leves`, `Dañado`).
 
 ### Fase 5 — Perfil, Bitácora, Respaldo SQL y Pulido UI/UX
 - [ ] Pendiente.
 
-## Rutas Registradas
+## Próximo Paso Exacto (al aprobar Fase 4)
 
-- `GET /` (`home`)
-- `GET /login` (`login`), `POST /login` (`login.store`)
-- `POST /logout` (`logout`)
-- `GET /password/change-required` (`password.change-required`), `PUT /password/change-required` (`password.change-required.update`)
-- `GET /dashboard` (`dashboard`, middleware `auth`, `password.changed`, `permission:dashboard.ver`)
-
-## Próximo Paso Exacto (al aprobar Fase 3)
-
-Implementar **Fase 3**: CRUD completo de usuarios (con `CredentialService` y asignación de permisos Spatie), categorías, marcas, modelos, equipos y unidades físicas (`equipos_detallados`), carga de fotos en `storage/app/public/` y actualización dinámica de los ítems de `MenuService`.
+Implementar **Fase 4**: `PrestamoController`, `AuditoriaDevolucionController`, validación estricta de solapamiento de fechas contra préstamos `Pendiente`/`Aprobado`/`En curso`, vistas `Prestamos/Index.jsx`, `Prestamos/Solicitar.jsx`, `Prestamos/Show.jsx` y modal de auditoría individual por unidad.

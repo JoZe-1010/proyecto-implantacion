@@ -2,14 +2,20 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
+use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EquipoController;
+use App\Http\Controllers\EquipoDetalladoController;
+use App\Http\Controllers\MarcaController;
+use App\Http\Controllers\ModeloController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'appName' => config('app.name', 'SPL'),
-        'fase' => 'Fase 2 · Autenticación, Spatie y Menú Dinámico',
+        'fase' => 'Fase 3 · Usuarios, Catálogos e Inventario',
         'laravelVersion' => app()->version(),
         'phpVersion' => PHP_VERSION,
     ]);
@@ -32,5 +38,94 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->middleware('permission:dashboard.ver')
             ->name('dashboard');
+
+        // Usuarios y permisos granulares (Spatie)
+        Route::get('/usuarios', [UsuarioController::class, 'index'])
+            ->middleware('permission:usuarios.ver')
+            ->name('usuarios.index');
+        Route::post('/usuarios', [UsuarioController::class, 'store'])
+            ->middleware('permission:usuarios.crear')
+            ->name('usuarios.store');
+        Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])
+            ->middleware('permission:usuarios.editar')
+            ->name('usuarios.update');
+        Route::put('/usuarios/{usuario}/permisos', [UsuarioController::class, 'updatePermisos'])
+            ->middleware('permission:usuarios.permisos')
+            ->name('usuarios.permisos');
+        Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'toggleEstado'])
+            ->middleware('permission:usuarios.editar')
+            ->name('usuarios.estado');
+        Route::delete('/usuarios/{usuario}', [UsuarioController::class, 'destroy'])
+            ->middleware('permission:usuarios.eliminar')
+            ->name('usuarios.destroy');
+
+        // Catálogo: Categorías
+        Route::get('/categorias', [CategoriaController::class, 'index'])
+            ->middleware('permission:categorias.ver')
+            ->name('categorias.index');
+        Route::post('/categorias', [CategoriaController::class, 'store'])
+            ->middleware('permission:categorias.crear')
+            ->name('categorias.store');
+        Route::put('/categorias/{categoria}', [CategoriaController::class, 'update'])
+            ->middleware('permission:categorias.editar')
+            ->name('categorias.update');
+        Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy'])
+            ->middleware('permission:categorias.eliminar')
+            ->name('categorias.destroy');
+
+        // Catálogo: Marcas
+        Route::get('/marcas', [MarcaController::class, 'index'])
+            ->middleware('permission:marcas.ver')
+            ->name('marcas.index');
+        Route::post('/marcas', [MarcaController::class, 'store'])
+            ->middleware('permission:marcas.crear')
+            ->name('marcas.store');
+        Route::put('/marcas/{marca}', [MarcaController::class, 'update'])
+            ->middleware('permission:marcas.editar')
+            ->name('marcas.update');
+        Route::delete('/marcas/{marca}', [MarcaController::class, 'destroy'])
+            ->middleware('permission:marcas.eliminar')
+            ->name('marcas.destroy');
+
+        // Catálogo: Modelos
+        Route::get('/modelos', [ModeloController::class, 'index'])
+            ->middleware('permission:modelos.ver')
+            ->name('modelos.index');
+        Route::post('/modelos', [ModeloController::class, 'store'])
+            ->middleware('permission:modelos.crear')
+            ->name('modelos.store');
+        Route::put('/modelos/{modelo}', [ModeloController::class, 'update'])
+            ->middleware('permission:modelos.editar')
+            ->name('modelos.update');
+        Route::delete('/modelos/{modelo}', [ModeloController::class, 'destroy'])
+            ->middleware('permission:modelos.eliminar')
+            ->name('modelos.destroy');
+
+        // Inventario: Equipos y Unidades físicas
+        Route::get('/equipos', [EquipoController::class, 'index'])
+            ->middleware('permission:equipos.ver')
+            ->name('equipos.index');
+        Route::get('/equipos/{equipo}', [EquipoController::class, 'show'])
+            ->middleware('permission:equipos.ver')
+            ->name('equipos.show');
+        Route::post('/equipos', [EquipoController::class, 'store'])
+            ->middleware('permission:equipos.crear')
+            ->name('equipos.store');
+        Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
+            ->middleware('permission:equipos.editar')
+            ->name('equipos.update');
+        Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
+            ->middleware('permission:equipos.eliminar')
+            ->name('equipos.destroy');
+
+        Route::post('/equipos-detallados', [EquipoDetalladoController::class, 'store'])
+            ->middleware('permission:equipos.crear')
+            ->name('equipos-detallados.store');
+        Route::put('/equipos-detallados/{equipos_detallado}', [EquipoDetalladoController::class, 'update'])
+            ->middleware('permission:equipos.editar')
+            ->name('equipos-detallados.update');
+        Route::delete('/equipos-detallados/{equipos_detallado}', [EquipoDetalladoController::class, 'destroy'])
+            ->middleware('permission:equipos.eliminar')
+            ->name('equipos-detallados.destroy');
     });
 });

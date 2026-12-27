@@ -42,8 +42,7 @@ class MenuService
                 'href' => '/usuarios',
                 'icon' => 'Users',
                 'permission' => 'usuarios.ver',
-                'available' => false,
-                'phase' => 'Fase 3',
+                'available' => true,
             ],
             [
                 'key' => 'categorias',
@@ -52,8 +51,7 @@ class MenuService
                 'href' => '/categorias',
                 'icon' => 'Tags',
                 'permission' => 'categorias.ver',
-                'available' => false,
-                'phase' => 'Fase 3',
+                'available' => true,
             ],
             [
                 'key' => 'marcas',
@@ -62,8 +60,7 @@ class MenuService
                 'href' => '/marcas',
                 'icon' => 'Bookmark',
                 'permission' => 'marcas.ver',
-                'available' => false,
-                'phase' => 'Fase 3',
+                'available' => true,
             ],
             [
                 'key' => 'modelos',
@@ -72,8 +69,7 @@ class MenuService
                 'href' => '/modelos',
                 'icon' => 'Cpu',
                 'permission' => 'modelos.ver',
-                'available' => false,
-                'phase' => 'Fase 3',
+                'available' => true,
             ],
             [
                 'key' => 'equipos',
@@ -82,8 +78,7 @@ class MenuService
                 'href' => '/equipos',
                 'icon' => 'Laptop',
                 'permission' => 'equipos.ver',
-                'available' => false,
-                'phase' => 'Fase 3',
+                'available' => true,
             ],
             [
                 'key' => 'mis-prestamos',
