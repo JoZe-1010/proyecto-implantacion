@@ -33,6 +33,9 @@
     - `App\Services\CredentialService`: genera contraseñas temporales seguras y códigos correlativos (`USR-001`, `EQP-001`, `EQP-001-01`).
     - `App\Services\MenuService::buildFor($user)`: construye el menú lateral dinámicamente desde los permisos efectivos de Spatie.
 13. **Extensión PHP `gd` en XAMPP:** No viene habilitada por defecto; las subidas reales de fotos (`jpg/jpeg/png/webp`, máx. 3 MB) funcionan usando `fileinfo` + `storage/app/public/equipos/`. En tests se usa PNG real vía `createWithContent`.
+14. **Procesos A y B (Fase 4):**
+    - `PrestamoController::buscarSolapamiento()` valida `COALESCE(fecha_inic, fecha_solic) < fin` y `fecha_estimada_dev > inicio` bajo `DB::transaction` + `lockForUpdate()` contra `Pendiente`, `Aprobado` y `En curso` (y contra `Aprobado`/`En curso` al aprobar, excluyendo el propio préstamo).
+    - `AuditoriaDevolucionController` audita cada `detalle_prestamos` individualmente: `Óptimo` → unidad `Disponible`; `Con daños leves` / `Dañado` → unidad `En mantenimiento` y préstamo `En revisión`; cuando todas las unidades están auditadas sin daños → préstamo `Finalizado`.
 
 ## 3. Prefijos de Códigos Autogenerados
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditoriaDevolucionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\CategoriaController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\EquipoDetalladoController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\ModeloController;
+use App\Http\Controllers\PrestamoController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -15,7 +17,7 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'appName' => config('app.name', 'SPL'),
-        'fase' => 'Fase 3 · Usuarios, Catálogos e Inventario',
+        'fase' => 'Fase 4 · Procesos A y B (Préstamos y Auditorías)',
         'laravelVersion' => app()->version(),
         'phpVersion' => PHP_VERSION,
     ]);
@@ -127,5 +129,35 @@ Route::middleware('auth')->group(function () {
         Route::delete('/equipos-detallados/{equipos_detallado}', [EquipoDetalladoController::class, 'destroy'])
             ->middleware('permission:equipos.eliminar')
             ->name('equipos-detallados.destroy');
+
+        // Préstamos — Proceso A (solicitud, aprobación y rechazo)
+        Route::get('/prestamos', [PrestamoController::class, 'index'])
+            ->middleware('permission:prestamos.ver_todos')
+            ->name('prestamos.index');
+        Route::get('/prestamos/mis-solicitudes', [PrestamoController::class, 'misSolicitudes'])
+            ->middleware('permission:prestamos.ver_propios')
+            ->name('prestamos.mis-solicitudes');
+        Route::get('/prestamos/solicitar', [PrestamoController::class, 'create'])
+            ->middleware('permission:prestamos.solicitar')
+            ->name('prestamos.create');
+        Route::post('/prestamos', [PrestamoController::class, 'store'])
+            ->middleware('permission:prestamos.solicitar')
+            ->name('prestamos.store');
+        Route::get('/prestamos/{prestamo}', [PrestamoController::class, 'show'])
+            ->name('prestamos.show');
+        Route::post('/prestamos/{prestamo}/aprobar', [PrestamoController::class, 'aprobar'])
+            ->middleware('permission:prestamos.aprobar')
+            ->name('prestamos.aprobar');
+        Route::post('/prestamos/{prestamo}/rechazar', [PrestamoController::class, 'rechazar'])
+            ->middleware('permission:prestamos.rechazar')
+            ->name('prestamos.rechazar');
+
+        // Entregas y devoluciones — Proceso B (auditoría individual)
+        Route::post('/prestamos/{prestamo}/entregar', [AuditoriaDevolucionController::class, 'entregar'])
+            ->middleware('permission:prestamos.entregar')
+            ->name('prestamos.entregar');
+        Route::post('/detalle-prestamos/{detalle}/auditar', [AuditoriaDevolucionController::class, 'auditar'])
+            ->middleware('permission:auditorias.registrar')
+            ->name('detalle-prestamos.auditar');
     });
 });

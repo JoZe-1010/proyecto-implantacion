@@ -87,8 +87,7 @@ class MenuService
                 'href' => '/prestamos/mis-solicitudes',
                 'icon' => 'ClipboardList',
                 'permission' => 'prestamos.ver_propios',
-                'available' => false,
-                'phase' => 'Fase 4',
+                'available' => true,
             ],
             [
                 'key' => 'prestamos-admin',
@@ -97,8 +96,7 @@ class MenuService
                 'href' => '/prestamos',
                 'icon' => 'ArrowLeftRight',
                 'permission' => 'prestamos.ver_todos',
-                'available' => false,
-                'phase' => 'Fase 4',
+                'available' => true,
             ],
             [
                 'key' => 'bitacora',
