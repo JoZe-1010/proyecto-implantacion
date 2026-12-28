@@ -47,7 +47,7 @@ Todas las fases planificadas (0 a 5) de **SPL (Sistema de Préstamo del Laborato
 
 ## Ciclo de Correcciones Post-Entrega (`odd/tasks/correcciones-ux-inventario-respaldos.md`)
 
-### Sub-paso 1 — Auth, Caché, UX Writing, Toasts y Validaciones en Español (COMPLETADO)
+### Sub-paso 1 — Auth, Caché, UX Writing, Toasts y Validaciones en Español (COMPLETADO — `bfa387a`)
 - [x] `/` redirige a `/login` (invitado) o `/dashboard` (autenticado).
 - [x] Middleware `PreventBackHistory` (`no.cache`) aplicado a todas las rutas `auth` para bloquear caché al usar botón Atrás tras logout.
 - [x] Tarjeta de permisos técnicos retirada de `Dashboard.jsx`; etiquetas amigables en español (`PERMISSION_LABELS`) en `Usuarios/Index.jsx`.
@@ -57,7 +57,8 @@ Todas las fases planificadas (0 a 5) de **SPL (Sistema de Préstamo del Laborato
 - [x] `lang/es/validation.php` + mensajes explícitos + checklist visual de requisitos de seguridad junto a **Nueva contraseña**.
 - [x] Verificado: `npm run build` OK (`6.83s`) y `AuthFase2Test` + `ExampleTest` → **10 passed (49 assertions)**.
 
-### Sub-paso 2 — Inventario, Stock Inicial y Respaldo SQL (PENDIENTE)
-- [ ] Selectores dependientes Marca/Modelo + mini-modal de creación rápida en registro de equipos.
-- [ ] Stock inicial al registrar equipo (generación automática en `equipos_detallados` con prefijo `EQP-`).
-- [ ] Corrección de `mysqldump` en Windows (`SystemRoot`, `WINDIR`, `PATH`, `127.0.0.1`, puerto configurado) y prueba real.
+### Sub-paso 2 — Inventario, Stock Inicial y Respaldo SQL (COMPLETADO)
+- [x] Selectores dependientes **Marca / Modelo** + mini-modales de creación rápida en `Equipos/Index.jsx` (vía JSON en `MarcaController` y `ModeloController`, sin perder el formulario).
+- [x] **Stock inicial** al registrar equipo en `EquipoController::store` (generación automática en `equipos_detallados` con prefijo `EQP-` dentro de `DB::transaction`).
+- [x] Corrección de `mysqldump` en Windows (`SystemRoot`, `WINDIR`, `PATH`, `TEMP`, `TMP`, `COMSPEC`, `SystemDrive`, `PATHEXT`, `--protocol=TCP --host=127.0.0.1` y puerto configurado) + UX writing limpio en `Respaldos/Index.jsx`.
+- [x] Suite completa verificada: `npm run build` OK (`7.14s`) y `php artisan test` → **28 passed (140 assertions)** en `5.23s` (incluye respaldo SQL real con `mysqldump`).

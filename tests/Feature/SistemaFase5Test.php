@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\RespaldoBd;
+use App\Models\Role;
 use App\Models\Usuario;
 use App\Services\MenuService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -22,9 +23,19 @@ class SistemaFase5Test extends TestCase
 
     protected function estudiante(): Usuario
     {
-        $student = Usuario::where('cedula', '30333444')->firstOrFail();
-        $student->must_change_password = false;
-        $student->save();
+        $rolEstudiante = Role::where('nombre', 'estudiante')->firstOrFail();
+        $student = Usuario::create([
+            'codigo' => 'USR-T50',
+            'nombre' => 'Mateo',
+            'apellido' => 'Prueba',
+            'cedula' => '97333444',
+            'email' => 'mateo.prueba@spl.edu',
+            'password' => 'Estudiante2026*',
+            'must_change_password' => false,
+            'activo' => true,
+            'id_rol' => $rolEstudiante->id_rol,
+        ]);
+        $student->syncRoles([$rolEstudiante]);
 
         return $student;
     }

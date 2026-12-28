@@ -48,9 +48,9 @@ export default function RespaldosIndex({ respaldos, mysqldumpPath }) {
 
             <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h2 className="text-lg font-semibold tracking-tight">Respaldos de base de datos (bd_spl)</h2>
+                    <h2 className="text-lg font-semibold tracking-tight">Respaldos de base de datos</h2>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Almacenados en la carpeta privada del servidor <code className="font-mono text-xs">storage/app/backups/</code>.
+                        Genera y descarga copias de seguridad completas de la información del laboratorio.
                     </p>
                 </div>
 
@@ -70,10 +70,7 @@ export default function RespaldosIndex({ respaldos, mysqldumpPath }) {
             <div className="mb-5 flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                 <HardDrive className="h-4 w-4 shrink-0 text-[#0f4c5c] dark:text-teal-300" />
                 <span>
-                    Binario configurado (<code className="font-mono">MYSQLDUMP_PATH</code>):{' '}
-                    <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono dark:bg-slate-800">
-                        {mysqldumpPath}
-                    </code>
+                    Las copias se guardan de forma privada en el servidor para poder recuperar la información ante cualquier eventualidad.
                 </span>
             </div>
 

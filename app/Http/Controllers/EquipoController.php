@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use App\Models\Equipo;
+use App\Models\EquipoDetallado;
+use App\Models\Marca;
 use App\Models\Modelo;
 use App\Services\BitacoraService;
 use App\Services\CredentialService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -41,10 +44,14 @@ class EquipoController extends Controller
             ->get();
 
         $categorias = Categoria::orderBy('nombre')->get(['id_categ', 'nombre']);
+        $marcas = Marca::orderBy('nombre')->get(['id_marca', 'nombre', 'pais_orig']);
+        $modelos = Modelo::orderBy('nombre')->get(['id_modelo', 'nombre', 'especificac', 'id_marca']);
 
         return Inertia::render('Equipos/Index', [
             'equipos' => $equipos,
             'categorias' => $categorias,
+            'marcas' => $marcas,
+            'modelos' => $modelos,
             'filters' => [
                 'search' => $search,
                 'id_categ' => $categoriaFilter,
@@ -73,35 +80,71 @@ class EquipoController extends Controller
             'nombre' => ['required', 'string', 'max:150'],
             'descripcion' => ['nullable', 'string'],
             'id_categ' => ['required', 'integer', 'exists:categorias,id_categ'],
+            'stock_inicial' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'id_modelo' => ['nullable', 'integer', 'exists:modelos,id_modelo'],
             'foto_equipo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ], [
             'foto_equipo.image' => 'El archivo debe ser una imagen válida.',
             'foto_equipo.mimes' => 'Formatos permitidos: JPG, JPEG, PNG o WEBP.',
             'foto_equipo.max' => 'La imagen no debe superar los 3 MB.',
+            'stock_inicial.integer' => 'El stock inicial debe ser un número entero.',
+            'stock_inicial.min' => 'El stock inicial no puede ser negativo.',
+            'stock_inicial.max' => 'El stock inicial máximo por registro es de 200 unidades.',
         ]);
+
+        $stockInicial = (int) ($validated['stock_inicial'] ?? 0);
+        if ($stockInicial > 0 && empty($validated['id_modelo'])) {
+            return back()
+                ->withErrors(['id_modelo' => 'Selecciona una marca y un modelo para generar las unidades iniciales.'])
+                ->withInput();
+        }
 
         $fotoPath = null;
         if ($request->hasFile('foto_equipo')) {
             $fotoPath = $request->file('foto_equipo')->store('equipos', 'public');
         }
 
-        $equipo = Equipo::create([
-            'codigo' => CredentialService::generarCodigoEquipo(),
-            'nombre' => trim($validated['nombre']),
-            'descripcion' => $validated['descripcion'] ?? null,
-            'id_categ' => $validated['id_categ'],
-            'foto_equipo' => $fotoPath,
-        ]);
+        $equipo = DB::transaction(function () use ($validated, $fotoPath, $stockInicial) {
+            $equipo = Equipo::create([
+                'codigo' => CredentialService::generarCodigoEquipo(),
+                'nombre' => trim($validated['nombre']),
+                'descripcion' => $validated['descripcion'] ?? null,
+                'id_categ' => $validated['id_categ'],
+                'foto_equipo' => $fotoPath,
+            ]);
 
-        BitacoraService::registrar(
-            modulo: 'Equipos',
-            accion: 'crear',
-            entidad: 'equipos',
-            idEntidad: $equipo->id_equipo,
-            descripcionResumen: "Equipo {$equipo->codigo} ({$equipo->nombre}) creado.",
-        );
+            for ($i = 1; $i <= $stockInicial; $i++) {
+                $codigoUnidad = CredentialService::generarCodigoUnidad($equipo);
+                EquipoDetallado::create([
+                    'codigo' => $codigoUnidad,
+                    'num_serie' => 'SN-' . $codigoUnidad,
+                    'est_disponib' => 'Disponible',
+                    'foto_equipo' => null,
+                    'id_equipo' => $equipo->id_equipo,
+                    'id_modelo' => (int) $validated['id_modelo'],
+                ]);
+            }
 
-        return back()->with('success', "Equipo {$equipo->codigo} creado correctamente.");
+            $resumen = $stockInicial > 0
+                ? "Equipo {$equipo->codigo} ({$equipo->nombre}) creado con {$stockInicial} unidad(es) inicial(es)."
+                : "Equipo {$equipo->codigo} ({$equipo->nombre}) creado.";
+
+            BitacoraService::registrar(
+                modulo: 'Equipos',
+                accion: 'crear',
+                entidad: 'equipos',
+                idEntidad: $equipo->id_equipo,
+                descripcionResumen: $resumen,
+            );
+
+            return $equipo;
+        });
+
+        $msg = $stockInicial > 0
+            ? "Equipo {$equipo->codigo} creado con {$stockInicial} unidad(es) disponible(s)."
+            : "Equipo {$equipo->codigo} creado correctamente.";
+
+        return back()->with('success', $msg);
     }
 
     public function update(Request $request, Equipo $equipo): RedirectResponse

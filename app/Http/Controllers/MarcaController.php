@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Marca;
 use App\Services\BitacoraService;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,7 @@ class MarcaController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:100', 'unique:marcas,nombre'],
@@ -42,6 +43,17 @@ class MarcaController extends Controller
             idEntidad: $marca->id_marca,
             descripcionResumen: "Marca '{$marca->nombre}' creada.",
         );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'marca' => [
+                    'id_marca' => $marca->id_marca,
+                    'nombre' => $marca->nombre,
+                    'pais_orig' => $marca->pais_orig,
+                ],
+                'message' => "Marca '{$marca->nombre}' creada correctamente.",
+            ], 201);
+        }
 
         return back()->with('success', "Marca '{$marca->nombre}' creada correctamente.");
     }

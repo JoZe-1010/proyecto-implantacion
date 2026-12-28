@@ -47,6 +47,11 @@
     - Componente `PasswordInput.jsx` con visibilidad individual por campo (sin checkbox global en `ForcePasswordChange` ni `Perfil`).
     - Toasts temporales auto-cierre (5 s, con botón cerrar) en `AuthenticatedLayout.jsx`.
     - Permisos técnicos retirados del Dashboard; `Usuarios/Index.jsx` usa etiquetas amigables en español (`PERMISSION_LABELS`).
+17. **Correcciones Sub-paso 2 (2026-12-28):**
+    - `RespaldoController`: hereda variables de entorno del sistema (`SystemRoot`, `WINDIR`, `PATH`, `TEMP`, `TMP`, `COMSPEC`, `SystemDrive`, `PATHEXT` y `getenv()`) y usa `--protocol=TCP --host=127.0.0.1` para evitar el error `mysqldump 2004 / Winsock 10106` en Windows.
+    - `MarcaController::store` y `ModeloController::store` responden JSON (`201`) cuando `$request->expectsJson()` para soportar los mini-modales de alta rápida sin perder el formulario de equipos.
+    - `EquipoController::store` + `Equipos/Index.jsx`: selectores dependientes **Marca → Modelo**, mini-modales de creación rápida y `stock_inicial` (`0..200`) que genera automáticamente las unidades físicas en `equipos_detallados` (`EQP-XXX-01...`) dentro de `DB::transaction`.
+    - Los Feature tests (`AuthFase2Test`, `InventarioFase3Test`, `PrestamosFase4Test`, `SistemaFase5Test`) crean usuarios temporales dentro de `DatabaseTransactions` para no depender de registros semilla eliminados manualmente en `bd_spl`.
 
 ## 3. Prefijos de Códigos Autogenerados
 

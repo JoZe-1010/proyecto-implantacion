@@ -49,11 +49,15 @@ class RespaldoController extends Controller
 
         $connection = config('database.connections.' . config('database.default'));
         $mysqldump = config('spl.backups.mysqldump_path', 'mysqldump');
+        $rawHost = (string) ($connection['host'] ?? '127.0.0.1');
+        $host = in_array(strtolower($rawHost), ['', 'localhost'], true) ? '127.0.0.1' : $rawHost;
+        $port = (string) ($connection['port'] ?? '3306');
 
         $command = [
             $mysqldump,
-            '--host=' . ($connection['host'] ?? '127.0.0.1'),
-            '--port=' . ($connection['port'] ?? '3306'),
+            '--protocol=TCP',
+            '--host=' . $host,
+            '--port=' . $port,
             '--user=' . ($connection['username'] ?? 'root'),
             '--default-character-set=utf8mb4',
             '--single-transaction',
@@ -63,9 +67,21 @@ class RespaldoController extends Controller
             $connection['database'] ?? 'bd_spl',
         ];
 
-        $env = null;
+        // Preserve Windows/system environment variables required by Winsock (fixes error 2004 / 10106)
+        $env = [];
+        $currentEnv = getenv();
+        if (is_array($currentEnv)) {
+            foreach ($currentEnv as $key => $value) {
+                $env[$key] = (string) $value;
+            }
+        }
+        foreach (['SystemRoot', 'WINDIR', 'PATH', 'TEMP', 'TMP', 'COMSPEC', 'SystemDrive', 'PATHEXT'] as $var) {
+            if (! isset($env[$var]) && isset($_SERVER[$var])) {
+                $env[$var] = (string) $_SERVER[$var];
+            }
+        }
         if (! empty($connection['password'])) {
-            $env = ['MYSQL_PWD' => (string) $connection['password']];
+            $env['MYSQL_PWD'] = (string) $connection['password'];
         }
 
         $process = new Process($command, null, $env, null, 120);
@@ -80,7 +96,7 @@ class RespaldoController extends Controller
 
             return back()->with(
                 'error',
-                'No se pudo generar el respaldo SQL. Verifica MYSQLDUMP_PATH en .env.'
+                'No se pudo generar el respaldo de la base de datos. Verifica la configuración del servidor.'
                 . ($detail !== '' ? " Detalle: {$detail}" : '')
             );
         }

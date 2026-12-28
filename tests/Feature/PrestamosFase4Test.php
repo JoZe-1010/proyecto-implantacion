@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\DetallePrestamo;
 use App\Models\EquipoDetallado;
 use App\Models\Prestamo;
+use App\Models\Role;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -20,9 +21,19 @@ class PrestamosFase4Test extends TestCase
 
     protected function estudiante(): Usuario
     {
-        $student = Usuario::where('cedula', '30333444')->firstOrFail();
-        $student->must_change_password = false;
-        $student->save();
+        $rolEstudiante = Role::where('nombre', 'estudiante')->firstOrFail();
+        $student = Usuario::create([
+            'codigo' => 'USR-T40',
+            'nombre' => 'Lucia',
+            'apellido' => 'Prueba',
+            'cedula' => '96333444',
+            'email' => 'lucia.prueba@spl.edu',
+            'password' => 'Estudiante2026*',
+            'must_change_password' => false,
+            'activo' => true,
+            'id_rol' => $rolEstudiante->id_rol,
+        ]);
+        $student->syncRoles([$rolEstudiante]);
 
         return $student;
     }

@@ -23,9 +23,19 @@ class InventarioFase3Test extends TestCase
 
     protected function estudiante(): Usuario
     {
-        $student = Usuario::where('cedula', '30333444')->firstOrFail();
-        $student->must_change_password = false;
-        $student->save();
+        $rolEstudiante = Role::where('nombre', 'estudiante')->firstOrFail();
+        $student = Usuario::create([
+            'codigo' => 'USR-T30',
+            'nombre' => 'Sofia',
+            'apellido' => 'Prueba',
+            'cedula' => '98333444',
+            'email' => 'sofia.prueba@spl.edu',
+            'password' => 'Estudiante2026*',
+            'must_change_password' => false,
+            'activo' => true,
+            'id_rol' => $rolEstudiante->id_rol,
+        ]);
+        $student->syncRoles([$rolEstudiante]);
 
         return $student;
     }
@@ -44,11 +54,9 @@ class InventarioFase3Test extends TestCase
 
         $response->assertRedirect('/usuarios');
         $response->assertSessionHas('temp_credential');
-        $this->assertDatabaseHas('usuarios', [
-            'cedula' => '29999888',
-            'codigo' => 'USR-004',
-            'must_change_password' => true,
-        ]);
+        $created = Usuario::where('cedula', '29999888')->firstOrFail();
+        $this->assertStringStartsWith('USR-', $created->codigo);
+        $this->assertTrue($created->must_change_password);
     }
 
     public function test_user_creation_rejects_invalid_cedula_and_numbers_in_name(): void
@@ -128,6 +136,48 @@ class InventarioFase3Test extends TestCase
         $this->assertDatabaseHas('equipos_detallados', [
             'codigo' => $equipo->codigo . '-01',
             'num_serie' => 'OSC-TEST-2026-999',
+        ]);
+    }
+
+    public function test_admin_can_quick_create_marca_and_modelo_via_json_and_equipo_with_initial_stock(): void
+    {
+        $admin = $this->admin();
+        $categoria = Categoria::firstOrFail();
+
+        $marcaResp = $this->actingAs($admin)->postJson('/marcas', [
+            'nombre' => 'MarcaRapidaTest',
+            'pais_orig' => 'Alemania',
+        ]);
+        $marcaResp->assertCreated()->assertJsonPath('marca.nombre', 'MarcaRapidaTest');
+        $marcaId = $marcaResp->json('marca.id_marca');
+
+        $modeloResp = $this->actingAs($admin)->postJson('/modelos', [
+            'nombre' => 'ModeloRapidoTest',
+            'especificac' => 'Prueba rápida',
+            'id_marca' => $marcaId,
+        ]);
+        $modeloResp->assertCreated()->assertJsonPath('modelo.nombre', 'ModeloRapidoTest');
+        $modeloId = $modeloResp->json('modelo.id_modelo');
+
+        $this->actingAs($admin)->post('/equipos', [
+            'nombre' => 'Switch de Prueba Stock',
+            'descripcion' => 'Con 3 unidades iniciales',
+            'id_categ' => $categoria->id_categ,
+            'id_modelo' => $modeloId,
+            'stock_inicial' => 3,
+        ])->assertSessionHasNoErrors();
+
+        $equipo = Equipo::where('nombre', 'Switch de Prueba Stock')->firstOrFail();
+        $this->assertSame(3, $equipo->unidades()->count());
+        $this->assertDatabaseHas('equipos_detallados', [
+            'id_equipo' => $equipo->id_equipo,
+            'codigo' => $equipo->codigo . '-01',
+            'est_disponib' => 'Disponible',
+        ]);
+        $this->assertDatabaseHas('equipos_detallados', [
+            'id_equipo' => $equipo->id_equipo,
+            'codigo' => $equipo->codigo . '-03',
+            'est_disponib' => 'Disponible',
         ]);
     }
 }

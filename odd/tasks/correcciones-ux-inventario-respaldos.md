@@ -18,12 +18,13 @@ Rama: `main` | Estrategia de entrega: `ask-on-risk` (2 commits atómicos, uno po
 
 ## Tasks
 
-- **T1** — `S1, S3, S4, S5, S6, S7, S10` — Sub-paso 1 (Auth/Caché/UX/Validaciones): inline — `done` (`npm run build` OK 6.83s; `AuthFase2Test` + `ExampleTest` 10/10 OK, 49 assertions)
-- **T2** — `S2, S8, S9` — Sub-paso 2 (Inventario/Stock/Respaldo SQL): inline — `pending`
+- **T1** — `S1, S3, S4, S5, S6, S7, S10` — Sub-paso 1 (Auth/Caché/UX/Validaciones): inline — `done` (`bfa387a`; `npm run build` OK 6.83s; `AuthFase2Test` + `ExampleTest` 10/10 OK)
+- **T2** — `S2, S8, S9` — Sub-paso 2 (Inventario/Stock/Respaldo SQL): inline — `done` (`npm run build` OK 7.14s; `php artisan test` 28/28 OK, 140 assertions; respaldo SQL real con `mysqldump` verificado)
 
 ## Log
 
 - **L1 (2026-12-28):** Pedido del usuario verbatim: aplicar las 10 correcciones en 2 sub-pasos (Sub-paso 1: Auth/Caché/UX/Validaciones; Sub-paso 2: Inventario/Stock/Respaldo SQL).
 - **L2 (2026-12-28):** Nota: tras `Reject All` en la sesión anterior, los 4 archivos nuevos quedaron vacíos (0 bytes) en disco; fueron restaurados antes del build de Sub-paso 1.
-- **L3 (2026-12-28):** Sub-paso 1 completado y verificado. Se ajustó `AuthFase2Test` para crear usuarios temporales dentro de `DatabaseTransactions` sin depender de los registros eliminados manualmente en `bd_spl`. Próximo paso: aprobación para Sub-paso 2 (`S2, S8, S9`).
+- **L3 (2026-12-28):** Sub-paso 1 completado y verificado (`bfa387a`).
+- **L4 (2026-12-28):** Sub-paso 2 completado y verificado: `RespaldoController` ahora pasa variables de entorno de Windows/sistema y usa `--protocol=TCP --host=127.0.0.1`; `MarcaController`/`ModeloController` soportan JSON para alta rápida; `EquipoController` + `Equipos/Index.jsx` incorporan selectores dependientes Marca/Modelo, mini-modales de creación rápida y `stock_inicial` que genera automáticamente unidades físicas `EQP-`. Suite completa `28/28 OK`.
 
