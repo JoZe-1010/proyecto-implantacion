@@ -21,6 +21,43 @@ const ROLE_LABELS = {
     estudiante: 'Estudiante',
 };
 
+const PERMISSION_LABELS = {
+    'dashboard.ver': 'Ver panel principal',
+    'perfil.gestionar': 'Gestionar mi perfil',
+    'usuarios.ver': 'Ver usuarios',
+    'usuarios.crear': 'Crear usuarios',
+    'usuarios.editar': 'Editar usuarios',
+    'usuarios.eliminar': 'Eliminar usuarios',
+    'usuarios.permisos': 'Asignar permisos',
+    'categorias.ver': 'Ver categorías',
+    'categorias.crear': 'Crear categorías',
+    'categorias.editar': 'Editar categorías',
+    'categorias.eliminar': 'Eliminar categorías',
+    'marcas.ver': 'Ver marcas',
+    'marcas.crear': 'Crear marcas',
+    'marcas.editar': 'Editar marcas',
+    'marcas.eliminar': 'Eliminar marcas',
+    'modelos.ver': 'Ver modelos',
+    'modelos.crear': 'Crear modelos',
+    'modelos.editar': 'Editar modelos',
+    'modelos.eliminar': 'Eliminar modelos',
+    'equipos.ver': 'Ver equipos y unidades',
+    'equipos.crear': 'Crear equipos y unidades',
+    'equipos.editar': 'Editar equipos y unidades',
+    'equipos.eliminar': 'Eliminar equipos y unidades',
+    'prestamos.solicitar': 'Solicitar préstamos',
+    'prestamos.ver_propios': 'Ver mis solicitudes',
+    'prestamos.ver_todos': 'Ver todos los préstamos',
+    'prestamos.aprobar': 'Aprobar préstamos',
+    'prestamos.rechazar': 'Rechazar préstamos',
+    'prestamos.entregar': 'Entregar equipos',
+    'auditorias.registrar': 'Auditar devoluciones',
+    'bitacora.ver_global': 'Ver bitácora global',
+    'respaldos.ver': 'Ver respaldos de datos',
+    'respaldos.generar': 'Generar respaldos',
+    'respaldos.descargar': 'Descargar respaldos',
+};
+
 export default function UsuariosIndex({ usuarios, roles, permisos, filters, tempCredential }) {
     const { auth } = usePage().props;
     const can = (perm) => (auth?.user?.permisos || []).includes(perm);
@@ -139,7 +176,7 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                 <div>
                     <h2 className="text-lg font-semibold tracking-tight">Gestión de usuarios</h2>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Registro institucional con código automático <code className="font-mono text-xs">USR-</code>, contraseña temporal y permisos Spatie.
+                        Registra usuarios, asigna su rol y configura a qué módulos pueden acceder.
                     </p>
                 </div>
 
@@ -393,7 +430,7 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
 
                             {!editing && (
                                 <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300">
-                                    Al guardar se generará automáticamente su código <strong>USR-</strong> y una contraseña temporal que podrás copiar una sola vez.
+                                    Al guardar se generará automáticamente su código de usuario y una contraseña temporal que podrás copiar una sola vez.
                                 </p>
                             )}
 
@@ -443,7 +480,7 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                                 <span className="text-slate-500">Usuario:</span> {credentialModal.nombre}
                             </p>
                             <p>
-                                <span className="text-slate-500">Cédula (login):</span>{' '}
+                                <span className="text-slate-500">Cédula de ingreso:</span>{' '}
                                 <span className="font-mono font-semibold">{credentialModal.cedula}</span>
                             </p>
                             <div className="flex items-center justify-between gap-2 pt-2">
@@ -484,7 +521,7 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                                     Permisos de {permModalUser.nombre} {permModalUser.apellido}
                                 </h3>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Rol base: {ROLE_LABELS[permModalUser.rol] || permModalUser.rol}. Los permisos marcados como <em>rol</em> se heredan automáticamente.
+                                    Rol asignado: {ROLE_LABELS[permModalUser.rol] || permModalUser.rol}. Los accesos incluidos en el rol están marcados automáticamente.
                                 </p>
                             </div>
                             <button
@@ -517,11 +554,13 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                                                 onChange={() => togglePerm(perm)}
                                                 className="rounded border-slate-300 text-[#0f4c5c]"
                                             />
-                                            <span className="font-mono">{perm}</span>
+                                            <span className="font-medium text-slate-700 dark:text-slate-200">
+                                                {PERMISSION_LABELS[perm] || perm}
+                                            </span>
                                         </span>
                                         {fromRole && (
                                             <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-600 dark:bg-slate-700 dark:text-slate-300">
-                                                rol
+                                                Incluido
                                             </span>
                                         )}
                                     </label>

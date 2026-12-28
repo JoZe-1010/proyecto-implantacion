@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Eye, EyeOff, KeyRound, ScrollText, UserCircle } from 'lucide-react';
+import { Check, KeyRound, ScrollText, UserCircle } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ImageUploadField from '@/Components/ImageUploadField';
+import PasswordInput from '@/Components/PasswordInput';
 
 const ROLE_LABELS = {
     administrador_almacen: 'Administrador de almacén',
@@ -24,7 +25,6 @@ function formatFecha(iso) {
 export default function PerfilIndex({ movimientos }) {
     const { auth } = usePage().props;
     const user = auth?.user;
-    const [showPasswords, setShowPasswords] = useState(false);
     const [fotoFile, setFotoFile] = useState(null);
     const [fotoErrors, setFotoErrors] = useState({});
     const [fotoProcessing, setFotoProcessing] = useState(false);
@@ -34,6 +34,13 @@ export default function PerfilIndex({ movimientos }) {
         password: '',
         password_confirmation: '',
     });
+
+    const pwd = passwordForm.data.password || '';
+    const pwdChecks = [
+        { label: 'Al menos 8 caracteres', ok: pwd.length >= 8 },
+        { label: 'Al menos una letra', ok: /[a-zA-Z]/.test(pwd) },
+        { label: 'Al menos un número', ok: /\d/.test(pwd) },
+    ];
 
     const submitFoto = (e) => {
         e.preventDefault();
@@ -133,11 +140,11 @@ export default function PerfilIndex({ movimientos }) {
                         <form onSubmit={submitPassword} className="mt-4 space-y-3">
                             <div>
                                 <label className="mb-1 block text-xs font-medium">Contraseña actual</label>
-                                <input
-                                    type={showPasswords ? 'text' : 'password'}
+                                <PasswordInput
+                                    id="perfil_current_password"
+                                    autoComplete="current-password"
                                     value={passwordForm.data.current_password}
                                     onChange={(e) => passwordForm.setData('current_password', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
                                 />
                                 {passwordForm.errors.current_password && (
                                     <p className="mt-1 text-xs text-red-600">{passwordForm.errors.current_password}</p>
@@ -145,35 +152,40 @@ export default function PerfilIndex({ movimientos }) {
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-medium">Nueva contraseña</label>
-                                <input
-                                    type={showPasswords ? 'text' : 'password'}
+                                <PasswordInput
+                                    id="perfil_new_password"
+                                    autoComplete="new-password"
                                     value={passwordForm.data.password}
                                     onChange={(e) => passwordForm.setData('password', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
                                 />
+                                <ul className="mt-2 space-y-1 rounded-lg bg-slate-50 p-2.5 text-[11px] dark:bg-slate-800/60">
+                                    {pwdChecks.map((item) => (
+                                        <li
+                                            key={item.label}
+                                            className={`flex items-center gap-1.5 ${
+                                                item.ok
+                                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                                    : 'text-slate-500 dark:text-slate-400'
+                                            }`}
+                                        >
+                                            <Check className={`h-3 w-3 ${item.ok ? 'opacity-100' : 'opacity-30'}`} />
+                                            <span>{item.label}</span>
+                                        </li>
+                                    ))}
+                                </ul>
                                 {passwordForm.errors.password && (
                                     <p className="mt-1 text-xs text-red-600">{passwordForm.errors.password}</p>
                                 )}
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-medium">Confirmar nueva contraseña</label>
-                                <input
-                                    type={showPasswords ? 'text' : 'password'}
+                                <PasswordInput
+                                    id="perfil_confirm_password"
+                                    autoComplete="new-password"
                                     value={passwordForm.data.password_confirmation}
                                     onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
                                 />
                             </div>
-                            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <input
-                                    type="checkbox"
-                                    checked={showPasswords}
-                                    onChange={(e) => setShowPasswords(e.target.checked)}
-                                    className="rounded border-slate-300 text-[#0f4c5c]"
-                                />
-                                {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                                <span>Mostrar contraseñas</span>
-                            </label>
                             <button
                                 type="submit"
                                 disabled={passwordForm.processing}
@@ -191,9 +203,9 @@ export default function PerfilIndex({ movimientos }) {
                         <div className="flex items-center gap-2 border-b border-slate-200 px-6 py-4 dark:border-slate-800">
                             <ScrollText className="h-4 w-4 text-[#0f4c5c] dark:text-teal-300" />
                             <div>
-                                <h3 className="text-sm font-semibold">Mis movimientos recientes</h3>
+                                <h3 className="text-sm font-semibold">Mi actividad reciente</h3>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Últimas 25 acciones registradas con tu cuenta en SPL.
+                                    Últimas 25 acciones realizadas con tu cuenta.
                                 </p>
                             </div>
                         </div>
@@ -201,7 +213,7 @@ export default function PerfilIndex({ movimientos }) {
                         <div className="divide-y divide-slate-200 dark:divide-slate-800">
                             {movimientos.length === 0 ? (
                                 <p className="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-                                    Aún no hay movimientos registrados para tu usuario.
+                                    Aún no hay actividad registrada en tu cuenta.
                                 </p>
                             ) : (
                                 movimientos.map((m) => (

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeftRight,
@@ -48,6 +48,21 @@ export default function AuthenticatedLayout({ title, children }) {
     const currentUrl = usePage().url;
     const [mobileOpen, setMobileOpen] = useState(false);
     const [confirmLogout, setConfirmLogout] = useState(false);
+    const [toast, setToast] = useState(null);
+
+    useEffect(() => {
+        if (flash?.success) {
+            setToast({ type: 'success', message: flash.success, id: Date.now() });
+        } else if (flash?.error) {
+            setToast({ type: 'error', message: flash.error, id: Date.now() });
+        }
+    }, [flash?.success, flash?.error]);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), 5000);
+        return () => clearTimeout(timer);
+    }, [toast]);
 
     const { showWarning, secondsLeft, stayConnected, logoutNow } = useInactivityLogout({
         timeoutSeconds: inactivity?.timeoutSeconds ?? 180,
@@ -225,22 +240,37 @@ export default function AuthenticatedLayout({ title, children }) {
                 </header>
 
                 <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-                    {flash?.success && (
-                        <div className="mb-6 flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
-                            <CheckCircle2 className="h-4 w-4 shrink-0" />
-                            <span>{flash.success}</span>
-                        </div>
-                    )}
-                    {flash?.error && (
-                        <div className="mb-6 flex items-center gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300">
-                            <AlertCircle className="h-4 w-4 shrink-0" />
-                            <span>{flash.error}</span>
-                        </div>
-                    )}
-
                     {children}
                 </main>
             </div>
+
+            {/* Temporary toast notification (auto-dismiss in 5s) */}
+            {toast && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className={`fixed right-4 bottom-4 z-50 flex max-w-sm items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg backdrop-blur transition sm:right-6 sm:bottom-6 ${
+                        toast.type === 'success'
+                            ? 'border-emerald-200 bg-white/95 text-emerald-800 dark:border-emerald-800/70 dark:bg-slate-900/95 dark:text-emerald-300'
+                            : 'border-red-200 bg-white/95 text-red-800 dark:border-red-800/70 dark:bg-slate-900/95 dark:text-red-300'
+                    }`}
+                >
+                    {toast.type === 'success' ? (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+                    )}
+                    <span className="flex-1 leading-snug">{toast.message}</span>
+                    <button
+                        type="button"
+                        onClick={() => setToast(null)}
+                        aria-label="Cerrar aviso"
+                        className="rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                    >
+                        <X className="h-3.5 w-3.5" />
+                    </button>
+                </div>
+            )}
 
             {/* Confirm manual logout */}
             <ConfirmModal

@@ -44,3 +44,20 @@
 ## Estado Final
 
 Todas las fases planificadas (0 a 5) de **SPL (Sistema de Préstamo del Laboratorio)** están implementadas, probadas y commiteadas en `main`.
+
+## Ciclo de Correcciones Post-Entrega (`odd/tasks/correcciones-ux-inventario-respaldos.md`)
+
+### Sub-paso 1 — Auth, Caché, UX Writing, Toasts y Validaciones en Español (COMPLETADO)
+- [x] `/` redirige a `/login` (invitado) o `/dashboard` (autenticado).
+- [x] Middleware `PreventBackHistory` (`no.cache`) aplicado a todas las rutas `auth` para bloquear caché al usar botón Atrás tras logout.
+- [x] Tarjeta de permisos técnicos retirada de `Dashboard.jsx`; etiquetas amigables en español (`PERMISSION_LABELS`) en `Usuarios/Index.jsx`.
+- [x] UX Writing limpio sin jerga interna en `Login.jsx`, `ForcePasswordChange.jsx`, `Dashboard.jsx`, `Perfil/Index.jsx` y `Usuarios/Index.jsx`.
+- [x] `PasswordInput.jsx` con visibilidad individual por campo; eliminado checkbox global "Mostrar contraseñas" en `ForcePasswordChange.jsx` y `Perfil/Index.jsx`.
+- [x] Notificaciones temporales (toast auto-cierre a los 5 s + cierre manual) en `AuthenticatedLayout.jsx`.
+- [x] `lang/es/validation.php` + mensajes explícitos + checklist visual de requisitos de seguridad junto a **Nueva contraseña**.
+- [x] Verificado: `npm run build` OK (`6.83s`) y `AuthFase2Test` + `ExampleTest` → **10 passed (49 assertions)**.
+
+### Sub-paso 2 — Inventario, Stock Inicial y Respaldo SQL (PENDIENTE)
+- [ ] Selectores dependientes Marca/Modelo + mini-modal de creación rápida en registro de equipos.
+- [ ] Stock inicial al registrar equipo (generación automática en `equipos_detallados` con prefijo `EQP-`).
+- [ ] Corrección de `mysqldump` en Windows (`SystemRoot`, `WINDIR`, `PATH`, `127.0.0.1`, puerto configurado) y prueba real.

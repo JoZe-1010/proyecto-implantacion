@@ -40,6 +40,13 @@
     - `PerfilController`: carga/actualiza `foto_perfil` en `storage/app/public/perfiles/` (con borrado seguro de la anterior), cambio de contraseña y consulta de los 25 movimientos propios recientes.
     - `BitacoraController`: auditoría global paginada (20 por página) con filtros por usuario, módulo, acción y rango de fechas.
     - `RespaldoController`: ejecuta `mysqldump` desde `config('spl.backups.mysqldump_path')` (`MYSQLDUMP_PATH` en `.env`) vía `Symfony\Component\Process\Process` hacia `storage/app/backups/bd_spl_YYYY-MM-DD_HH-mm-ss.sql`, valida `realpath` al descargar y registra cada operación en `respaldos_bd` y `bitacora_movimientos`.
+16. **Correcciones Sub-paso 1 (2026-12-28):**
+    - `/` redirige a `/login` (o `/dashboard` si hay sesión activa).
+    - Middleware `PreventBackHistory` (alias `no.cache`) aplicado al grupo `auth` enviando `Cache-Control: no-store, no-cache, must-revalidate, max-age=0`, `Pragma: no-cache`, `Expires: Sat, 01 Jan 1990 00:00:00 GMT`.
+    - `lang/es/validation.php` centraliza mensajes de validación en español (incluyendo `password.letters`, `password.numbers`, etc.).
+    - Componente `PasswordInput.jsx` con visibilidad individual por campo (sin checkbox global en `ForcePasswordChange` ni `Perfil`).
+    - Toasts temporales auto-cierre (5 s, con botón cerrar) en `AuthenticatedLayout.jsx`.
+    - Permisos técnicos retirados del Dashboard; `Usuarios/Index.jsx` usa etiquetas amigables en español (`PERMISSION_LABELS`).
 
 ## 3. Prefijos de Códigos Autogenerados
 

@@ -35,6 +35,8 @@ class ForcePasswordChangeController extends Controller
             'password.required' => 'Ingresa tu nueva contraseña.',
             'password.confirmed' => 'La confirmación de la contraseña no coincide.',
             'password.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',
+            'password.letters' => 'La nueva contraseña debe contener al menos una letra.',
+            'password.numbers' => 'La nueva contraseña debe contener al menos un número.',
         ]);
 
         if (Hash::check($validated['password'], $usuario->password)) {

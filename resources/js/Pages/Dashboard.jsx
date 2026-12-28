@@ -1,5 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
-import { ArrowLeftRight, CheckCircle2, Laptop, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2, Laptop, Users } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Dashboard({ stats }) {
@@ -11,7 +11,7 @@ export default function Dashboard({ stats }) {
             label: 'Tipos de equipos',
             value: stats.equipos,
             icon: Laptop,
-            sub: `${stats.unidades_total} unidades físicas registradas`,
+            sub: `${stats.unidades_total} unidades registradas`,
         },
         {
             label: 'Unidades disponibles',
@@ -32,7 +32,7 @@ export default function Dashboard({ stats }) {
             label: 'Usuarios activos',
             value: stats.usuarios_activos,
             icon: Users,
-            sub: 'Habilitados en SPL',
+            sub: 'Con acceso habilitado',
         });
     }
 
@@ -45,8 +45,7 @@ export default function Dashboard({ stats }) {
                     Bienvenido, {user?.nombre} {user?.apellido}
                 </h2>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Código {user?.codigo} · Cédula {user?.cedula} · Tu menú lateral refleja únicamente los
-                    módulos autorizados por tus permisos de Spatie.
+                    Código {user?.codigo} · Cédula {user?.cedula} · Resumen general del laboratorio.
                 </p>
             </div>
 
@@ -66,23 +65,6 @@ export default function Dashboard({ stats }) {
                         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{sub}</p>
                     </article>
                 ))}
-            </section>
-
-            <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="h-5 w-5 text-[#0f4c5c] dark:text-teal-400" />
-                    <h3 className="text-sm font-semibold">Permisos efectivos activos ({user?.permisos?.length ?? 0})</h3>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                    {(user?.permisos || []).map((perm) => (
-                        <span
-                            key={perm}
-                            className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                        >
-                            {perm}
-                        </span>
-                    ))}
-                </div>
             </section>
         </AuthenticatedLayout>
     );

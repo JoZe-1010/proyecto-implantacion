@@ -1,11 +1,10 @@
-import { useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Eye, EyeOff, KeyRound, LogOut, ShieldAlert } from 'lucide-react';
+import { Check, KeyRound, LogOut, ShieldAlert } from 'lucide-react';
 import ThemeToggle from '@/Components/ThemeToggle';
+import PasswordInput from '@/Components/PasswordInput';
 
 export default function ForcePasswordChange() {
     const { auth } = usePage().props;
-    const [showPasswords, setShowPasswords] = useState(false);
 
     const { data, setData, put, processing, errors } = useForm({
         current_password: '',
@@ -19,10 +18,16 @@ export default function ForcePasswordChange() {
     };
 
     const user = auth?.user;
+    const pwd = data.password || '';
+    const checks = [
+        { label: 'Al menos 8 caracteres', ok: pwd.length >= 8 },
+        { label: 'Al menos una letra', ok: /[a-zA-Z]/.test(pwd) },
+        { label: 'Al menos un número', ok: /\d/.test(pwd) },
+    ];
 
     return (
         <>
-            <Head title="Actualizar contraseña" />
+            <Head title="Crear nueva contraseña" />
             <div className="flex min-h-screen flex-col bg-slate-50 p-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
@@ -50,11 +55,11 @@ export default function ForcePasswordChange() {
                     </div>
 
                     <h1 className="mt-4 text-xl font-semibold tracking-tight">
-                        Cambio de contraseña obligatorio
+                        Crea tu contraseña personal
                     </h1>
                     <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        Hola {user?.nombre}. Por seguridad, debes reemplazar tu contraseña temporal antes de
-                        continuar usando SPL.
+                        Hola, {user?.nombre}. Antes de comenzar, reemplaza la contraseña temporal que te
+                        entregó el laboratorio por una nueva.
                     </p>
 
                     <form onSubmit={submit} className="mt-6 space-y-4">
@@ -62,12 +67,11 @@ export default function ForcePasswordChange() {
                             <label htmlFor="current_password" className="mb-1.5 block text-sm font-medium">
                                 Contraseña temporal actual
                             </label>
-                            <input
+                            <PasswordInput
                                 id="current_password"
-                                type={showPasswords ? 'text' : 'password'}
+                                autoComplete="current-password"
                                 value={data.current_password}
                                 onChange={(e) => setData('current_password', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#0f4c5c] focus:ring-2 focus:ring-[#0f4c5c]/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
                             />
                             {errors.current_password && (
                                 <p className="mt-1 text-xs text-red-600 dark:text-red-400">
@@ -80,16 +84,33 @@ export default function ForcePasswordChange() {
                             <label htmlFor="password" className="mb-1.5 block text-sm font-medium">
                                 Nueva contraseña
                             </label>
-                            <input
+                            <PasswordInput
                                 id="password"
-                                type={showPasswords ? 'text' : 'password'}
+                                autoComplete="new-password"
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
-                                placeholder="Mínimo 8 caracteres, letras y números"
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#0f4c5c] focus:ring-2 focus:ring-[#0f4c5c]/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+                                placeholder="Escribe tu nueva contraseña"
                             />
+                            <ul className="mt-2 space-y-1 rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
+                                <li className="mb-1 font-medium text-slate-600 dark:text-slate-300">
+                                    Requisitos de seguridad:
+                                </li>
+                                {checks.map((item) => (
+                                    <li
+                                        key={item.label}
+                                        className={`flex items-center gap-1.5 ${
+                                            item.ok
+                                                ? 'text-emerald-700 dark:text-emerald-400'
+                                                : 'text-slate-500 dark:text-slate-400'
+                                        }`}
+                                    >
+                                        <Check className={`h-3.5 w-3.5 ${item.ok ? 'opacity-100' : 'opacity-30'}`} />
+                                        <span>{item.label}</span>
+                                    </li>
+                                ))}
+                            </ul>
                             {errors.password && (
-                                <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.password}</p>
+                                <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.password}</p>
                             )}
                         </div>
 
@@ -97,25 +118,14 @@ export default function ForcePasswordChange() {
                             <label htmlFor="password_confirmation" className="mb-1.5 block text-sm font-medium">
                                 Confirmar nueva contraseña
                             </label>
-                            <input
+                            <PasswordInput
                                 id="password_confirmation"
-                                type={showPasswords ? 'text' : 'password'}
+                                autoComplete="new-password"
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#0f4c5c] focus:ring-2 focus:ring-[#0f4c5c]/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+                                placeholder="Repite tu nueva contraseña"
                             />
                         </div>
-
-                        <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                            <input
-                                type="checkbox"
-                                checked={showPasswords}
-                                onChange={(e) => setShowPasswords(e.target.checked)}
-                                className="rounded border-slate-300 text-[#0f4c5c] focus:ring-[#0f4c5c]"
-                            />
-                            {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                            <span>Mostrar contraseñas</span>
-                        </label>
 
                         <button
                             type="submit"
