@@ -8,6 +8,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\EquipoDetalladoController;
+use App\Http\Controllers\MantenimientoController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\PerfilController;
@@ -129,6 +130,14 @@ Route::middleware(['auth', 'no.cache'])->group(function () {
         Route::delete('/equipos-detallados/{equipos_detallado}', [EquipoDetalladoController::class, 'destroy'])
             ->middleware('permission:equipos.eliminar')
             ->name('equipos-detallados.destroy');
+
+        // Mantenimiento de unidades físicas
+        Route::get('/mantenimiento', [MantenimientoController::class, 'index'])
+            ->middleware('permission:mantenimiento.ver')
+            ->name('mantenimiento.index');
+        Route::post('/mantenimiento/{equipos_detallado}/resolver', [MantenimientoController::class, 'resolver'])
+            ->middleware('permission:mantenimiento.resolver')
+            ->name('mantenimiento.resolver');
 
         // Préstamos — Proceso A (solicitud, aprobación y rechazo)
         Route::get('/prestamos', [PrestamoController::class, 'index'])

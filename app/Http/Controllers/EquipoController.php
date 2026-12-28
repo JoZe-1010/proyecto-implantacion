@@ -24,13 +24,17 @@ class EquipoController extends Controller
         $search = trim((string) $request->query('search', ''));
         $categoriaFilter = $request->query('id_categ', '');
 
-        $equipos = Equipo::with('categoria')
+        $equipos = Equipo::with([
+            'categoria',
+            'unidades' => fn ($q) => $q->with('modelo:id_modelo,id_marca')->orderBy('id_equipo_det'),
+        ])
             ->withCount([
                 'unidades',
                 'unidades as disponibles_count' => fn ($q) => $q->where('est_disponib', 'Disponible'),
                 'unidades as en_uso_count' => fn ($q) => $q->where('est_disponib', 'En uso'),
                 'unidades as reservados_count' => fn ($q) => $q->where('est_disponib', 'Reservado'),
                 'unidades as mantenimiento_count' => fn ($q) => $q->where('est_disponib', 'En mantenimiento'),
+                'unidades as baja_count' => fn ($q) => $q->where('est_disponib', 'De baja'),
             ])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
@@ -41,7 +45,15 @@ class EquipoController extends Controller
             })
             ->when($categoriaFilter !== '', fn ($q) => $q->where('id_categ', $categoriaFilter))
             ->orderByDesc('id_equipo')
-            ->get();
+            ->get()
+            ->map(function (Equipo $eq) {
+                $primeraUnidad = $eq->unidades->first();
+                $eq->default_modelo_id = $primeraUnidad?->id_modelo;
+                $eq->default_marca_id = $primeraUnidad?->modelo?->id_marca;
+                $eq->unsetRelation('unidades');
+
+                return $eq;
+            });
 
         $categorias = Categoria::orderBy('nombre')->get(['id_categ', 'nombre']);
         $marcas = Marca::orderBy('nombre')->get(['id_marca', 'nombre', 'pais_orig']);
@@ -153,11 +165,24 @@ class EquipoController extends Controller
             'nombre' => ['required', 'string', 'max:150'],
             'descripcion' => ['nullable', 'string'],
             'id_categ' => ['required', 'integer', 'exists:categorias,id_categ'],
+            'id_modelo' => ['nullable', 'integer', 'exists:modelos,id_modelo'],
+            'stock_adicional' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'actualizar_modelo_unidades' => ['nullable', 'boolean'],
             'foto_equipo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ], [
             'foto_equipo.mimes' => 'Formatos permitidos: JPG, JPEG, PNG o WEBP.',
             'foto_equipo.max' => 'La imagen no debe superar los 3 MB.',
+            'stock_adicional.integer' => 'Las unidades adicionales deben ser un número entero.',
+            'stock_adicional.min' => 'Las unidades adicionales no pueden ser negativas.',
+            'stock_adicional.max' => 'El máximo de unidades adicionales por edición es de 200.',
         ]);
+
+        $stockAdicional = (int) ($validated['stock_adicional'] ?? 0);
+        if ($stockAdicional > 0 && empty($validated['id_modelo'])) {
+            return back()
+                ->withErrors(['id_modelo' => 'Selecciona una marca y un modelo para añadir nuevas unidades.'])
+                ->withInput();
+        }
 
         $fotoPath = $equipo->foto_equipo;
         if ($request->hasFile('foto_equipo')) {
@@ -167,22 +192,49 @@ class EquipoController extends Controller
             $fotoPath = $request->file('foto_equipo')->store('equipos', 'public');
         }
 
-        $equipo->update([
-            'nombre' => trim($validated['nombre']),
-            'descripcion' => $validated['descripcion'] ?? null,
-            'id_categ' => $validated['id_categ'],
-            'foto_equipo' => $fotoPath,
-        ]);
+        DB::transaction(function () use ($equipo, $validated, $fotoPath, $stockAdicional) {
+            $equipo->update([
+                'nombre' => trim($validated['nombre']),
+                'descripcion' => $validated['descripcion'] ?? null,
+                'id_categ' => $validated['id_categ'],
+                'foto_equipo' => $fotoPath,
+            ]);
 
-        BitacoraService::registrar(
-            modulo: 'Equipos',
-            accion: 'editar',
-            entidad: 'equipos',
-            idEntidad: $equipo->id_equipo,
-            descripcionResumen: "Equipo {$equipo->codigo} ({$equipo->nombre}) actualizado.",
-        );
+            if (! empty($validated['actualizar_modelo_unidades']) && ! empty($validated['id_modelo'])) {
+                EquipoDetallado::where('id_equipo', $equipo->id_equipo)
+                    ->update(['id_modelo' => (int) $validated['id_modelo']]);
+            }
 
-        return back()->with('success', "Equipo {$equipo->codigo} actualizado correctamente.");
+            for ($i = 1; $i <= $stockAdicional; $i++) {
+                $codigoUnidad = CredentialService::generarCodigoUnidad($equipo);
+                EquipoDetallado::create([
+                    'codigo' => $codigoUnidad,
+                    'num_serie' => 'SN-' . $codigoUnidad,
+                    'est_disponib' => 'Disponible',
+                    'foto_equipo' => null,
+                    'id_equipo' => $equipo->id_equipo,
+                    'id_modelo' => (int) $validated['id_modelo'],
+                ]);
+            }
+
+            $resumen = $stockAdicional > 0
+                ? "Equipo {$equipo->codigo} ({$equipo->nombre}) actualizado con {$stockAdicional} unidad(es) adicional(es)."
+                : "Equipo {$equipo->codigo} ({$equipo->nombre}) actualizado.";
+
+            BitacoraService::registrar(
+                modulo: 'Equipos',
+                accion: 'editar',
+                entidad: 'equipos',
+                idEntidad: $equipo->id_equipo,
+                descripcionResumen: $resumen,
+            );
+        });
+
+        $msg = $stockAdicional > 0
+            ? "Equipo {$equipo->codigo} actualizado y se añadieron {$stockAdicional} unidad(es) disponible(s)."
+            : "Equipo {$equipo->codigo} actualizado correctamente.";
+
+        return back()->with('success', $msg);
     }
 
     public function destroy(Equipo $equipo): RedirectResponse

@@ -20,7 +20,7 @@ class EquipoDetalladoController extends Controller
             'id_equipo' => ['required', 'integer', 'exists:equipos,id_equipo'],
             'id_modelo' => ['required', 'integer', 'exists:modelos,id_modelo'],
             'num_serie' => ['required', 'string', 'max:100', 'unique:equipos_detallados,num_serie'],
-            'est_disponib' => ['required', Rule::in(['Disponible', 'Reservado', 'En uso', 'En mantenimiento'])],
+            'est_disponib' => ['required', Rule::in(['Disponible', 'Reservado', 'En uso', 'En mantenimiento', 'De baja'])],
             'foto_equipo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ], [
             'num_serie.unique' => 'Ya existe una unidad registrada con ese número de serie.',
@@ -66,7 +66,7 @@ class EquipoDetalladoController extends Controller
                 Rule::unique('equipos_detallados', 'num_serie')
                     ->ignore($equipos_detallado->id_equipo_det, 'id_equipo_det'),
             ],
-            'est_disponib' => ['required', Rule::in(['Disponible', 'Reservado', 'En uso', 'En mantenimiento'])],
+            'est_disponib' => ['required', Rule::in(['Disponible', 'Reservado', 'En uso', 'En mantenimiento', 'De baja'])],
             'foto_equipo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
 

@@ -56,6 +56,10 @@ class RoleAndPermissionSeeder extends Seeder
             'prestamos.entregar',
             'auditorias.registrar',
 
+            // Mantenimiento
+            'mantenimiento.ver',
+            'mantenimiento.resolver',
+
             // Bitácora
             'bitacora.ver_global',
 

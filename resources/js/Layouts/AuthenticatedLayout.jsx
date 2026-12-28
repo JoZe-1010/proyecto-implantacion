@@ -16,6 +16,7 @@ import {
     Tags,
     UserCircle,
     Users,
+    Wrench,
     X,
     AlertCircle,
 } from 'lucide-react';
@@ -35,6 +36,7 @@ const ICON_MAP = {
     ArrowLeftRight,
     ScrollText,
     DatabaseBackup,
+    Wrench,
 };
 
 const ROLE_LABELS = {

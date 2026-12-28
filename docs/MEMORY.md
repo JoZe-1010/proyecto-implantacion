@@ -51,7 +51,12 @@
     - `RespaldoController`: hereda variables de entorno del sistema (`SystemRoot`, `WINDIR`, `PATH`, `TEMP`, `TMP`, `COMSPEC`, `SystemDrive`, `PATHEXT` y `getenv()`) y usa `--protocol=TCP --host=127.0.0.1` para evitar el error `mysqldump 2004 / Winsock 10106` en Windows.
     - `MarcaController::store` y `ModeloController::store` responden JSON (`201`) cuando `$request->expectsJson()` para soportar los mini-modales de alta rápida sin perder el formulario de equipos.
     - `EquipoController::store` + `Equipos/Index.jsx`: selectores dependientes **Marca → Modelo**, mini-modales de creación rápida y `stock_inicial` (`0..200`) que genera automáticamente las unidades físicas en `equipos_detallados` (`EQP-XXX-01...`) dentro de `DB::transaction`.
-    - Los Feature tests (`AuthFase2Test`, `InventarioFase3Test`, `PrestamosFase4Test`, `SistemaFase5Test`) crean usuarios temporales dentro de `DatabaseTransactions` para no depender de registros semilla eliminados manualmente en `bd_spl`.
+    - Los Feature tests (`AuthFase2Test`, `InventarioFase3Test`, `PrestamosFase4Test`, `SistemaFase5Test`, `MantenimientoYEdicionTest`) crean usuarios temporales dentro de `DatabaseTransactions` para no depender de registros semilla eliminados manualmente en `bd_spl`.
+18. **Mantenimiento, Modales 3-zonas y Edición alineada de Equipos (2026-12-28):**
+    - Migración `2026_12_28_000001_add_de_baja_and_mantenimiento_permissions.php` agrega `'De baja'` al ENUM `equipos_detallados.est_disponib` y los permisos Spatie `mantenimiento.ver` / `mantenimiento.resolver` (asignados a `administrador_almacen` usando `App\Models\Role` con PK `id_rol`).
+    - `MantenimientoController`: lista unidades `En mantenimiento` / `De baja`; al resolver (`Disponible` o `De baja` con observación obligatoria) registra en `bitacora_movimientos` y recalcula préstamos `En revisión`, cerrándolos automáticamente a `Finalizado` cuando todas sus unidades estén auditadas y no queden en `En mantenimiento`.
+    - `EquipoController::update` + `Equipos/Index.jsx`: editar equipo mantiene Categoría, Marca, Modelo (con alta rápida), opción `actualizar_modelo_unidades` y `stock_adicional` sin duplicar códigos `EQP-`.
+    - Patrón modal responsive 3 zonas en `Usuarios`, `Equipos`, `Equipos/Detalle`, `Mantenimiento` y `Prestamos/Show`: overlay `overflow-y-auto`, tarjeta `max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] flex flex-col overflow-hidden`, header fijo, body `min-h-0 flex-1 overflow-y-auto overscroll-contain`, footer fijo.
 
 ## 3. Prefijos de Códigos Autogenerados
 

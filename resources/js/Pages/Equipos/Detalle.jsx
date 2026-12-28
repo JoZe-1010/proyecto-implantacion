@@ -6,7 +6,7 @@ import ConfirmModal from '@/Components/ConfirmModal';
 import ImageUploadField from '@/Components/ImageUploadField';
 import StatusBadge from '@/Components/StatusBadge';
 
-const ESTADOS = ['Disponible', 'Reservado', 'En uso', 'En mantenimiento'];
+const ESTADOS = ['Disponible', 'Reservado', 'En uso', 'En mantenimiento', 'De baja'];
 
 export default function EquipoDetalle({ equipo, modelos }) {
     const { auth } = usePage().props;
@@ -183,9 +183,12 @@ export default function EquipoDetalle({ equipo, modelos }) {
             </div>
 
             {open && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-                    <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-xs sm:p-4">
+                    <form
+                        onSubmit={submit}
+                        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] dark:border-slate-800 dark:bg-slate-900"
+                    >
+                        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                             <h3 className="text-base font-semibold">
                                 {editing ? `Editar ${editing.codigo}` : `Crear unidad para ${equipo.codigo}`}
                             </h3>
@@ -198,7 +201,7 @@ export default function EquipoDetalle({ equipo, modelos }) {
                             </button>
                         </div>
 
-                        <form onSubmit={submit} className="mt-4 space-y-4">
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
                             <div>
                                 <label className="mb-1 block text-xs font-medium">Modelo</label>
                                 <select
@@ -249,25 +252,25 @@ export default function EquipoDetalle({ equipo, modelos }) {
                                 onChange={(file) => form.setData('foto_equipo', file)}
                                 error={form.errors.foto_equipo}
                             />
+                        </div>
 
-                            <div className="flex justify-end gap-3 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setOpen(false)}
-                                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={form.processing}
-                                    className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white hover:bg-[#0b3a47]"
-                                >
-                                    Guardar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        <div className="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-5 py-3.5 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => setOpen(false)}
+                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={form.processing}
+                                className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white hover:bg-[#0b3a47]"
+                            >
+                                Guardar
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
 

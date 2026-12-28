@@ -39,6 +39,8 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
         id_categ: categorias[0]?.id_categ || '',
         id_modelo: '',
         stock_inicial: 1,
+        stock_adicional: 0,
+        actualizar_modelo_unidades: false,
         foto_equipo: null,
     });
 
@@ -69,6 +71,8 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
             id_categ: categorias[0]?.id_categ || '',
             id_modelo: firstModelo?.id_modelo || '',
             stock_inicial: 1,
+            stock_adicional: 0,
+            actualizar_modelo_unidades: false,
             foto_equipo: null,
         });
         setOpen(true);
@@ -76,13 +80,19 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
 
     const openEdit = (eq) => {
         setEditing(eq);
+        setMarcasList(marcas);
+        setModelosList(modelos);
+        const marcaId = eq.default_marca_id ? String(eq.default_marca_id) : '';
+        setSelectedMarca(marcaId);
         form.clearErrors();
         form.setData({
             nombre: eq.nombre,
             descripcion: eq.descripcion || '',
             id_categ: eq.id_categ,
-            id_modelo: '',
+            id_modelo: eq.default_modelo_id || '',
             stock_inicial: 0,
+            stock_adicional: 0,
+            actualizar_modelo_unidades: false,
             foto_equipo: null,
         });
         setOpen(true);
@@ -159,7 +169,11 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
         if (editing) {
             router.post(
                 `/equipos/${editing.id_equipo}`,
-                { ...form.data, _method: 'put' },
+                {
+                    ...form.data,
+                    actualizar_modelo_unidades: form.data.actualizar_modelo_unidades ? 1 : 0,
+                    _method: 'put',
+                },
                 {
                     forceFormData: true,
                     onSuccess: () => setOpen(false),
@@ -273,6 +287,11 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                                         {eq.mantenimiento_count} mant.
                                     </span>
                                 )}
+                                {eq.baja_count > 0 && (
+                                    <span className="rounded bg-slate-200 px-2 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                        {eq.baja_count} baja
+                                    </span>
+                                )}
                             </div>
 
                             <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
@@ -311,11 +330,14 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                 ))}
             </div>
 
-            {/* Create / Edit Equipo Modal */}
+            {/* Create / Edit Equipo Modal (3-zone responsive) */}
             {open && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-                    <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-xs sm:p-4">
+                    <form
+                        onSubmit={submit}
+                        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] dark:border-slate-800 dark:bg-slate-900"
+                    >
+                        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                             <h3 className="text-base font-semibold">
                                 {editing ? `Editar ${editing.codigo}` : 'Crear equipo'}
                             </h3>
@@ -328,7 +350,7 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                             </button>
                         </div>
 
-                        <form onSubmit={submit} className="mt-4 space-y-4">
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
                             <div>
                                 <label className="mb-1 block text-xs font-medium">Nombre del equipo</label>
                                 <input
@@ -356,77 +378,77 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                                 {form.errors.id_categ && <p className="mt-1 text-xs text-red-600">{form.errors.id_categ}</p>}
                             </div>
 
-                            {!editing && (
-                                <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <div>
-                                            <div className="mb-1 flex items-center justify-between">
-                                                <label className="text-xs font-medium">Marca</label>
-                                                {can('marcas.crear') && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setMarcaError('');
-                                                            setMarcaModalOpen(true);
-                                                        }}
-                                                        className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#0f4c5c] hover:underline dark:text-teal-300"
-                                                    >
-                                                        <Plus className="h-3 w-3" /> Crear
-                                                    </button>
-                                                )}
-                                            </div>
-                                            <select
-                                                value={selectedMarca}
-                                                onChange={(e) => handleMarcaChange(e.target.value)}
-                                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
-                                            >
-                                                <option value="">Selecciona una marca</option>
-                                                {marcasList.map((m) => (
-                                                    <option key={m.id_marca} value={m.id_marca}>
-                                                        {m.nombre}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-
-                                        <div>
-                                            <div className="mb-1 flex items-center justify-between">
-                                                <label className="text-xs font-medium">Modelo</label>
-                                                {can('modelos.crear') && (
-                                                    <button
-                                                        type="button"
-                                                        disabled={!selectedMarca}
-                                                        onClick={() => {
-                                                            setModeloError('');
-                                                            setModeloModalOpen(true);
-                                                        }}
-                                                        className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#0f4c5c] hover:underline disabled:opacity-40 dark:text-teal-300"
-                                                    >
-                                                        <Plus className="h-3 w-3" /> Crear
-                                                    </button>
-                                                )}
-                                            </div>
-                                            <select
-                                                value={form.data.id_modelo}
-                                                onChange={(e) => form.setData('id_modelo', e.target.value ? Number(e.target.value) : '')}
-                                                disabled={!selectedMarca}
-                                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950"
-                                            >
-                                                <option value="">
-                                                    {selectedMarca ? 'Selecciona un modelo' : 'Primero elige marca'}
-                                                </option>
-                                                {modelosFiltrados.map((m) => (
-                                                    <option key={m.id_modelo} value={m.id_modelo}>
-                                                        {m.nombre}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            {form.errors.id_modelo && (
-                                                <p className="mt-1 text-xs text-red-600">{form.errors.id_modelo}</p>
+                            <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <div className="mb-1 flex items-center justify-between">
+                                            <label className="text-xs font-medium">Marca</label>
+                                            {can('marcas.crear') && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setMarcaError('');
+                                                        setMarcaModalOpen(true);
+                                                    }}
+                                                    className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#0f4c5c] hover:underline dark:text-teal-300"
+                                                >
+                                                    <Plus className="h-3 w-3" /> Crear
+                                                </button>
                                             )}
                                         </div>
+                                        <select
+                                            value={selectedMarca}
+                                            onChange={(e) => handleMarcaChange(e.target.value)}
+                                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                                        >
+                                            <option value="">Selecciona una marca</option>
+                                            {marcasList.map((m) => (
+                                                <option key={m.id_marca} value={m.id_marca}>
+                                                    {m.nombre}
+                                                </option>
+                                            ))}
+                                        </select>
                                     </div>
 
+                                    <div>
+                                        <div className="mb-1 flex items-center justify-between">
+                                            <label className="text-xs font-medium">Modelo</label>
+                                            {can('modelos.crear') && (
+                                                <button
+                                                    type="button"
+                                                    disabled={!selectedMarca}
+                                                    onClick={() => {
+                                                        setModeloError('');
+                                                        setModeloModalOpen(true);
+                                                    }}
+                                                    className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#0f4c5c] hover:underline disabled:opacity-40 dark:text-teal-300"
+                                                >
+                                                    <Plus className="h-3 w-3" /> Crear
+                                                </button>
+                                            )}
+                                        </div>
+                                        <select
+                                            value={form.data.id_modelo}
+                                            onChange={(e) => form.setData('id_modelo', e.target.value ? Number(e.target.value) : '')}
+                                            disabled={!selectedMarca}
+                                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950"
+                                        >
+                                            <option value="">
+                                                {selectedMarca ? 'Selecciona un modelo' : 'Primero elige marca'}
+                                            </option>
+                                            {modelosFiltrados.map((m) => (
+                                                <option key={m.id_modelo} value={m.id_modelo}>
+                                                    {m.nombre}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        {form.errors.id_modelo && (
+                                            <p className="mt-1 text-xs text-red-600">{form.errors.id_modelo}</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {!editing ? (
                                     <div>
                                         <label className="mb-1 block text-xs font-medium">
                                             Stock inicial (unidades)
@@ -451,8 +473,48 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                                             <p className="mt-1 text-xs text-red-600">{form.errors.stock_inicial}</p>
                                         )}
                                     </div>
-                                </div>
-                            )}
+                                ) : (
+                                    <div className="space-y-3">
+                                        {editing.unidades_count > 0 && (
+                                            <label className="flex cursor-pointer items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={form.data.actualizar_modelo_unidades}
+                                                    onChange={(e) => form.setData('actualizar_modelo_unidades', e.target.checked)}
+                                                    className="mt-0.5 rounded border-slate-300 text-[#0f4c5c]"
+                                                />
+                                                <span>
+                                                    Aplicar la marca y modelo seleccionados a las {editing.unidades_count} unidad(es) existentes.
+                                                </span>
+                                            </label>
+                                        )}
+                                        <div>
+                                            <label className="mb-1 block text-xs font-medium">
+                                                Añadir nuevas unidades (opcional)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min={0}
+                                                max={200}
+                                                value={form.data.stock_adicional}
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'stock_adicional',
+                                                        e.target.value === '' ? '' : Math.max(0, Number(e.target.value)),
+                                                    )
+                                                }
+                                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                                            />
+                                            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                                Actualmente tiene {editing.unidades_count} unidad(es). Las nuevas se generan sin duplicar códigos.
+                                            </p>
+                                            {form.errors.stock_adicional && (
+                                                <p className="mt-1 text-xs text-red-600">{form.errors.stock_adicional}</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
 
                             <div>
                                 <label className="mb-1 block text-xs font-medium">Descripción</label>
@@ -469,32 +531,36 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                                 onChange={(file) => form.setData('foto_equipo', file)}
                                 error={form.errors.foto_equipo}
                             />
-                            <div className="flex justify-end gap-3 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setOpen(false)}
-                                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={form.processing}
-                                    className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
-                                >
-                                    Guardar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        </div>
+
+                        <div className="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-5 py-3.5 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => setOpen(false)}
+                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={form.processing}
+                                className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
+                            >
+                                Guardar
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
 
-            {/* Mini-modal: quick create Marca */}
+            {/* Mini-modal: quick create Marca (3-zone responsive) */}
             {marcaModalOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-                    <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-xs sm:p-4">
+                    <form
+                        onSubmit={submitQuickMarca}
+                        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-sm flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90dvh] dark:border-slate-800 dark:bg-slate-900"
+                    >
+                        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
                             <h4 className="text-sm font-semibold">Crear marca rápida</h4>
                             <button
                                 type="button"
@@ -504,7 +570,7 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                                 <X className="h-4 w-4" />
                             </button>
                         </div>
-                        <form onSubmit={submitQuickMarca} className="mt-4 space-y-3">
+                        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
                             <div>
                                 <label className="mb-1 block text-xs font-medium">Nombre</label>
                                 <input
@@ -525,32 +591,35 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                                 />
                             </div>
                             {marcaError && <p className="text-xs text-red-600 dark:text-red-400">{marcaError}</p>}
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setMarcaModalOpen(false)}
-                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium dark:border-slate-700"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={marcaSaving}
-                                    className="rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
-                                >
-                                    {marcaSaving ? 'Guardando...' : 'Guardar'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        </div>
+                        <div className="flex shrink-0 justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => setMarcaModalOpen(false)}
+                                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium dark:border-slate-700"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={marcaSaving}
+                                className="rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
+                            >
+                                {marcaSaving ? 'Guardando...' : 'Guardar'}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
 
-            {/* Mini-modal: quick create Modelo */}
+            {/* Mini-modal: quick create Modelo (3-zone responsive) */}
             {modeloModalOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-                    <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-xs sm:p-4">
+                    <form
+                        onSubmit={submitQuickModelo}
+                        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-sm flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90dvh] dark:border-slate-800 dark:bg-slate-900"
+                    >
+                        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
                             <h4 className="text-sm font-semibold">Crear modelo rápido</h4>
                             <button
                                 type="button"
@@ -560,7 +629,7 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                                 <X className="h-4 w-4" />
                             </button>
                         </div>
-                        <form onSubmit={submitQuickModelo} className="mt-4 space-y-3">
+                        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
                             <div>
                                 <label className="mb-1 block text-xs font-medium">Nombre del modelo</label>
                                 <input
@@ -581,24 +650,24 @@ export default function EquiposIndex({ equipos, categorias, marcas = [], modelos
                                 />
                             </div>
                             {modeloError && <p className="text-xs text-red-600 dark:text-red-400">{modeloError}</p>}
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setModeloModalOpen(false)}
-                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium dark:border-slate-700"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={modeloSaving}
-                                    className="rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
-                                >
-                                    {modeloSaving ? 'Guardando...' : 'Guardar'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        </div>
+                        <div className="flex shrink-0 justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => setModeloModalOpen(false)}
+                                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium dark:border-slate-700"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={modeloSaving}
+                                className="rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
+                            >
+                                {modeloSaving ? 'Guardando...' : 'Guardar'}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
 

@@ -332,15 +332,18 @@ export default function PrestamoShow({ prestamo }) {
                 onConfirm={handleEntregar}
             />
 
-            {/* Reject modal (motivo obligatorio) */}
+            {/* Reject modal (motivo obligatorio, 3-zone responsive) */}
             {rejectOpen && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+                    className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-xs sm:p-4"
                     role="dialog"
                     aria-modal="true"
                 >
-                    <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                    <form
+                        onSubmit={submitRechazo}
+                        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] dark:border-slate-800 dark:bg-slate-900"
+                    >
+                        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                             <h3 className="text-base font-semibold">
                                 Rechazar préstamo #{prestamo.id_prestamo}
                             </h3>
@@ -353,7 +356,7 @@ export default function PrestamoShow({ prestamo }) {
                             </button>
                         </div>
 
-                        <form onSubmit={submitRechazo} className="mt-4 space-y-4">
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
                             <div>
                                 <label className="mb-1.5 block text-xs font-medium">
                                     Motivo de rechazo (obligatorio)
@@ -371,36 +374,40 @@ export default function PrestamoShow({ prestamo }) {
                                     </p>
                                 )}
                             </div>
-                            <div className="flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setRejectOpen(false)}
-                                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={rejectForm.processing}
-                                    className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
-                                >
-                                    Rechazar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        </div>
+
+                        <div className="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-5 py-3.5 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => setRejectOpen(false)}
+                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={rejectForm.processing}
+                                className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                            >
+                                Rechazar
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
 
-            {/* Audit modal (individual per unit) */}
+            {/* Audit modal (individual per unit, 3-zone responsive) */}
             {auditingDetalle && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+                    className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-xs sm:p-4"
                     role="dialog"
                     aria-modal="true"
                 >
-                    <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                    <form
+                        onSubmit={submitAuditoria}
+                        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] dark:border-slate-800 dark:bg-slate-900"
+                    >
+                        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                             <div>
                                 <h3 className="text-base font-semibold">
                                     Auditar unidad {auditingDetalle.unidad?.codigo}
@@ -418,7 +425,7 @@ export default function PrestamoShow({ prestamo }) {
                             </button>
                         </div>
 
-                        <form onSubmit={submitAuditoria} className="mt-4 space-y-4">
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
                             <div>
                                 <label className="mb-1.5 block text-xs font-medium">
                                     Estado de recepción
@@ -477,25 +484,25 @@ export default function PrestamoShow({ prestamo }) {
                                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#0f4c5c] focus:outline-none dark:border-slate-700 dark:bg-slate-950"
                                 />
                             </div>
+                        </div>
 
-                            <div className="flex justify-end gap-3 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setAuditingDetalle(null)}
-                                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={auditForm.processing}
-                                    className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
-                                >
-                                    Confirmar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        <div className="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-5 py-3.5 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => setAuditingDetalle(null)}
+                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={auditForm.processing}
+                                className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
+                            >
+                                Confirmar
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
         </AuthenticatedLayout>

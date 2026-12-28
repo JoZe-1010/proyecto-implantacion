@@ -80,6 +80,15 @@ class MenuService
                 'available' => true,
             ],
             [
+                'key' => 'mantenimiento',
+                'group' => 'Inventario',
+                'label' => 'Mantenimiento',
+                'href' => '/mantenimiento',
+                'icon' => 'Wrench',
+                'permission' => 'mantenimiento.ver',
+                'available' => true,
+            ],
+            [
                 'key' => 'mis-prestamos',
                 'group' => 'Préstamos',
                 'label' => 'Mis solicitudes',

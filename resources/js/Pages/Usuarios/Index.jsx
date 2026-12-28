@@ -52,6 +52,8 @@ const PERMISSION_LABELS = {
     'prestamos.rechazar': 'Rechazar préstamos',
     'prestamos.entregar': 'Entregar equipos',
     'auditorias.registrar': 'Auditar devoluciones',
+    'mantenimiento.ver': 'Ver mantenimiento',
+    'mantenimiento.resolver': 'Resolver mantenimiento',
     'bitacora.ver_global': 'Ver bitácora global',
     'respaldos.ver': 'Ver respaldos de datos',
     'respaldos.generar': 'Generar respaldos',
@@ -334,11 +336,14 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                 </div>
             </div>
 
-            {/* Create / Edit modal */}
+            {/* Create / Edit modal (3-zone responsive) */}
             {formOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-                    <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-xs sm:p-4">
+                    <form
+                        onSubmit={submitForm}
+                        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] dark:border-slate-800 dark:bg-slate-900"
+                    >
+                        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                             <h3 className="text-base font-semibold">
                                 {editing ? `Editar ${editing.codigo}` : 'Crear usuario'}
                             </h3>
@@ -351,7 +356,7 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                             </button>
                         </div>
 
-                        <form onSubmit={submitForm} className="mt-5 space-y-4">
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <label className="mb-1 block text-xs font-medium">Nombre</label>
@@ -429,29 +434,29 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                             </div>
 
                             {!editing && (
-                                <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300">
-                                    Al guardar se generará automáticamente su código de usuario y una contraseña temporal que podrás copiar una sola vez.
+                                <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs leading-relaxed text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300">
+                                    Al guardar se creará una contraseña temporal que podrás compartir con el usuario. Por seguridad, deberá cambiarla al iniciar sesión por primera vez.
                                 </p>
                             )}
+                        </div>
 
-                            <div className="flex justify-end gap-3 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setFormOpen(false)}
-                                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={form.processing}
-                                    className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
-                                >
-                                    Guardar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        <div className="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-5 py-3.5 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => setFormOpen(false)}
+                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={form.processing}
+                                className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-sm font-medium text-white hover:bg-[#0b3a47] disabled:opacity-60"
+                            >
+                                Guardar
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
 
@@ -511,11 +516,11 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                 </div>
             )}
 
-            {/* Permissions modal */}
+            {/* Permissions modal (3-zone responsive) */}
             {permModalUser && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-                    <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-xs sm:p-4">
+                    <div className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] dark:border-slate-800 dark:bg-slate-900">
+                        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                             <div>
                                 <h3 className="text-base font-semibold">
                                     Permisos de {permModalUser.nombre} {permModalUser.apellido}
@@ -533,7 +538,7 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                             </button>
                         </div>
 
-                        <div className="mt-4 grid flex-1 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto overscroll-contain px-5 py-4 sm:grid-cols-2">
                             {permisos.map((perm) => {
                                 const fromRole = roleBasePerms.includes(perm);
                                 const checked = fromRole || selectedPerms.includes(perm);
@@ -568,7 +573,7 @@ export default function UsuariosIndex({ usuarios, roles, permisos, filters, temp
                             })}
                         </div>
 
-                        <div className="mt-5 flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+                        <div className="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-5 py-3.5 dark:border-slate-800">
                             <button
                                 type="button"
                                 onClick={() => setPermModalUser(null)}
